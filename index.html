@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>车辆运营平台</title>
+<style>
+:root{
+  --primary:#1668dc; --primary-dark:#0b3d91; --primary-soft:#e8f1fd;
+  --bg:#eef2f7; --surface:#ffffff; --surface-2:#f5f8fc; --surface-3:#e9eff7;
+  --border:#d7e0ec; --border-strong:#b9c9dd;
+  --text:#1c2b3a; --muted:#5d7186; --faint:#8ba0b5;
+  --green:#1d9e75; --green-bg:#e2f5ec;
+  --red:#d64545; --red-bg:#fdecec;
+  --orange:#e07f13; --orange-bg:#fdf0dd;
+  --yellow:#b98a04; --yellow-bg:#fbf3d3;
+  --cyan:#0e7fa8;
+  --shadow:0 8px 28px rgba(11,61,145,.14);
+  --radius:10px;
+  --bottom-padding:0px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --primary:#4d94f0; --primary-dark:#0a2c5e; --primary-soft:#12283f;
+    --bg:#0d141d; --surface:#16212e; --surface-2:#1a2736; --surface-3:#213144;
+    --border:#2b3d52; --border-strong:#3a5069;
+    --text:#e4edf6; --muted:#9db2c7; --faint:#6e869c;
+    --green-bg:#123527; --red-bg:#3d1d1d; --orange-bg:#3a2a12; --yellow-bg:#38330f;
+    --shadow:0 8px 28px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",system-ui,sans-serif;
+  background:var(--bg); color:var(--text); font-size:14px; line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+button,[role="button"],select,input,textarea{font:inherit;color:inherit}
+button,select,input:not([type="checkbox"],[type="radio"]){min-height:36px}
+button{cursor:pointer}
+a{color:var(--primary);text-decoration:none}
+h1,h2,h3{margin:0;font-weight:600}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 通用组件 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--border-strong);background:var(--surface);color:var(--text);
+  border-radius:7px;padding:0 14px;min-height:36px;font-size:13px;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-dark);color:#fff}
+.btn.danger{color:var(--red);border-color:var(--border-strong)}
+.btn.danger:hover{border-color:var(--red);color:var(--red)}
+.btn.small{min-height:30px;padding:0 10px;font-size:12px;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn svg{width:15px;height:15px;flex:none}
+.input,select.input,textarea.input{
+  border:1px solid var(--border-strong);background:var(--surface);border-radius:7px;
+  padding:0 10px;min-height:36px;font-size:13px;width:100%;
+}
+textarea.input{padding:8px 10px;min-height:64px;resize:vertical}
+.input:focus{outline:2px solid var(--primary-soft);border-color:var(--primary)}
+label.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+label.field>span{font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:99px;font-size:12px;line-height:1.7;white-space:nowrap}
+.chip.green{background:var(--green-bg);color:var(--green)}
+.chip.red{background:var(--red-bg);color:var(--red)}
+.chip.orange{background:var(--orange-bg);color:var(--orange)}
+.chip.yellow{background:var(--yellow-bg);color:var(--yellow)}
+.chip.blue{background:var(--primary-soft);color:var(--primary)}
+.chip.gray{background:var(--surface-3);color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.dot.g{background:var(--green)}.dot.r{background:var(--red)}.dot.o{background:var(--orange)}.dot.gr{background:var(--faint)}.dot.b{background:var(--primary)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card h3{font-size:15px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:0 13px;min-height:32px;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:var(--primary);color:#fff}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:560px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:middle}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;position:sticky;top:0}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr.sel{background:var(--primary-soft)}
+td .btn{margin-right:4px}
+.pager{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.pager button{min-width:32px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.filterbar label.field{min-width:130px}
+.filterbar .grow{flex:1;min-width:160px}
+.empty{padding:34px 12px;text-align:center;color:var(--faint)}
+.toast{
+  position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(16px);background:#12283f;color:#eaf2fb;padding:10px 18px;border-radius:8px;
+  font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:var(--shadow);max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-mask{position:fixed;inset:0;background:rgba(8,20,38,.5);display:none;align-items:center;justify-content:center;z-index:150;padding:14px}
+.modal-mask.open{display:flex}
+.modal{background:var(--surface);border-radius:12px;width:560px;max-width:100%;max-height:88vh;overflow:auto;box-shadow:var(--shadow)}
+.modal header{padding:16px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.modal header h3{font-size:16px}
+.modal .body{padding:16px 20px}
+.modal footer{padding:0 20px 18px;display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.x-btn{border:0;background:transparent;font-size:20px;line-height:1;color:var(--muted);min-height:32px;min-width:32px}
+.checkline{display:inline-flex;align-items:center;gap:7px;min-height:36px;cursor:pointer;font-size:13px;padding:0 4px}
+.checkline input{width:16px;height:16px;accent-color:var(--primary)}
+
+/* ---------- 登录 ---------- */
+#loginView{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(150deg,#081f45 0%,#0b3d91 46%,#1668dc 100%);color:#eaf2fb}
+.login-top{display:flex;align-items:center;gap:12px;padding:20px 28px}
+.login-top .mark{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35)}
+.login-top .mark svg{width:26px;height:26px}
+.login-top b{font-size:19px;letter-spacing:1px}
+.login-top span{display:block;font-size:12px;color:#b9d2f2;font-weight:400;letter-spacing:2px}
+.login-main{flex:1;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px;flex-wrap:wrap}
+.login-intro{max-width:460px}
+.login-intro h1{font-size:34px;line-height:1.3;margin-bottom:14px}
+.login-intro p{color:#c6dcF7;color:#c6dcf7;font-size:15px;margin:0 0 22px}
+.intro-stats{display:flex;gap:12px;flex-wrap:wrap}
+.intro-stats div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:12px 16px;min-width:104px}
+.intro-stats b{display:block;font-size:22px}
+.intro-stats span{font-size:12px;color:#b9d2f2}
+.intro-list{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:14px;color:#dbe9fb}
+.intro-list li{display:flex;gap:9px;align-items:flex-start}
+.intro-list svg{width:17px;height:17px;flex:none;margin-top:2px}
+.login-card{background:var(--surface);color:var(--text);border-radius:14px;padding:30px 30px 24px;width:392px;max-width:100%;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.login-card h2{font-size:21px;margin-bottom:4px}
+.login-card .sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.login-card label.field{margin-bottom:14px;font-size:13px;color:var(--text)}
+.captcha-row{display:flex;gap:10px;align-items:stretch}
+.captcha-box{
+  flex:none;width:118px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;gap:2px;cursor:pointer;user-select:none;min-height:36px;
+}
+.captcha-box i{font-style:normal;font-weight:700;font-size:19px;font-family:Georgia,serif}
+.login-err{display:none;background:var(--red-bg);color:var(--red);border-radius:7px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.login-err.show{display:block}
+.login-note{margin-top:16px;background:var(--primary-soft);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.login-note b{color:var(--primary)}
+.login-foot{text-align:center;color:#9db9dd;font-size:12px;padding:16px}
+.w100{width:100%}
+
+/* ---------- 应用框架 ---------- */
+#appView{display:none;min-height:100vh;flex-direction:column}
+#appView.on{display:flex}
+.topbar{background:linear-gradient(90deg,var(--primary-dark),var(--primary));color:#fff;display:flex;align-items:stretch;gap:0;position:sticky;top:0;z-index:60;box-shadow:0 2px 10px rgba(11,61,145,.35);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;padding:0 18px;min-height:56px}
+.brand .mark{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.16);display:grid;place-items:center;border:1px solid rgba(255,255,255,.3)}
+.brand .mark svg{width:21px;height:21px}
+.brand b{font-size:17px;letter-spacing:.5px;white-space:nowrap}
+.brand small{display:block;font-size:10.5px;color:#bcd4f5;letter-spacing:1.6px;font-weight:400}
+.mainnav{display:flex;align-items:stretch;flex:1;flex-wrap:wrap}
+.mainnav button{border:0;background:transparent;color:#d7e7fb;padding:0 20px;font-size:15px;min-height:56px;position:relative}
+.mainnav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.mainnav button.on{color:#fff;font-weight:600;background:rgba(255,255,255,.13)}
+.mainnav button.on::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;background:#ffd34d;border-radius:3px 3px 0 0}
+.userbox{display:flex;align-items:center;gap:4px;padding:0 14px;flex-wrap:wrap}
+.userbox .ustat{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#cfe2f9;margin-right:6px}
+.userbox button{border:0;background:transparent;color:#e6f0fd;font-size:13px;padding:0 9px;border-radius:6px;min-height:36px}
+.userbox button:hover{background:rgba(255,255,255,.13);color:#fff}
+.shell{flex:1;display:flex;align-items:stretch;min-height:0}
+.sidebar{width:196px;flex:none;background:var(--surface);border-right:1px solid var(--border);padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.sidebar .side-title{font-size:12px;color:var(--faint);padding:6px 10px 8px;letter-spacing:1px}
+.side-item{border:0;background:transparent;text-align:left;padding:0 12px;min-height:40px;border-radius:8px;font-size:14px;color:var(--text);display:flex;align-items:center;gap:9px;width:100%}
+.side-item svg{width:16px;height:16px;color:var(--muted);flex:none}
+.side-item:hover{background:var(--surface-2)}
+.side-item.on{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.side-item.on svg{color:var(--primary)}
+.content{flex:1;padding:18px;min-width:0}
+.page{display:none;flex-direction:column;gap:14px}
+.page.on{display:flex}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-head h2{font-size:19px}
+.page-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.statusbar{
+  position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);
+  display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap;padding:8px 18px;font-size:12.5px;color:var(--muted);z-index:50;
+  padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+.statusbar b{color:var(--text)}
+.statusbar .sp{flex:1}
+
+/* ---------- 首页 ---------- */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;gap:14px;align-items:center}
+.kpi .ic{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;flex:none}
+.kpi .ic svg{width:24px;height:24px}
+.kpi b{font-size:25px;line-height:1.15;display:block}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.kpi small{display:block;font-size:12px;margin-top:2px}
+.ic.blue{background:var(--primary-soft);color:var(--primary)}
+.ic.green{background:var(--green-bg);color:var(--green)}
+.ic.orange{background:var(--orange-bg);color:var(--orange)}
+.ic.red{background:var(--red-bg);color:var(--red)}
+.home-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:14px;align-items:start}
+.remind-list{display:grid;gap:8px}
+.remind{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;flex-wrap:wrap}
+.remind .grow{flex:1;min-width:120px}
+.notice-list,.issue-list{display:grid;gap:0}
+.notice-list li,.issue-list li{list-style:none;padding:9px 2px;border-bottom:1px dashed var(--border);font-size:13px;display:flex;gap:8px;align-items:baseline}
+.notice-list li:last-child,.issue-list li:last-child{border-bottom:0}
+.notice-list time,.issue-list time{color:var(--faint);font-size:12px;flex:none}
+ul.clean{margin:0;padding:0;list-style:none}
+.road-row{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--border);font-size:13px;gap:8px}
+.road-row:last-child{border-bottom:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
+
+/* ---------- 监控 ---------- */
+.monitor-grid{display:grid;grid-template-columns:288px 1fr;gap:14px;align-items:start}
+.tree-box{max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:6px}
+.tree-org{font-weight:600;font-size:13px;padding:7px 8px;display:flex;justify-content:space-between;cursor:pointer;border-radius:6px}
+.tree-org:hover{background:var(--surface-2)}
+.tree-org .cnt{color:var(--faint);font-weight:400;font-size:12px}
+.veh-list{max-height:330px;overflow:auto;display:grid;gap:2px}
+.veh-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:13px;cursor:pointer}
+.veh-row:hover{background:var(--surface-2)}
+.veh-row.sel{background:var(--primary-soft)}
+.veh-row input{width:16px;height:16px;accent-color:var(--primary)}
+.veh-row .plate{font-weight:600}
+.veh-row .spd{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.mapbox{position:relative;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#dcebf7;min-height:430px}
+.mapbox.satellite{background:#20392e}
+.mapbox svg.roads{position:absolute;inset:0;width:100%;height:100%}
+.map-tools{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;z-index:5;align-items:flex-start}
+.map-tools .group{background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;overflow:hidden;box-shadow:0 2px 8px rgba(20,50,90,.15)}
+.map-tools .group button{border:0;background:transparent;padding:0 12px;min-height:34px;font-size:12.5px;color:var(--muted)}
+.map-tools .group button.on{background:var(--primary);color:#fff}
+.map-tools .searchbox{background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;overflow:hidden;box-shadow:0 2px 8px rgba(20,50,90,.15)}
+.map-tools .searchbox input{border:0;padding:0 10px;min-height:34px;width:150px;background:transparent}
+.map-tools .searchbox button{border:0;background:var(--primary);color:#fff;padding:0 12px;min-height:34px}
+.map-tools .sp{flex:1}
+.marker{position:absolute;transform:translate(-50%,-100%);z-index:4;cursor:pointer;background:none;border:0;padding:0;min-height:0}
+.marker .pin{width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);margin:0 auto}
+.marker .pin i{transform:rotate(45deg);width:9px;height:9px;border-radius:50%;background:#fff;display:block}
+.marker .tag{margin-top:3px;background:rgba(10,30,55,.85);color:#fff;font-size:11px;padding:1px 6px;border-radius:4px;white-space:nowrap;display:none}
+.marker:hover .tag,.marker.sel .tag{display:block}
+.marker.sel .pin{outline:3px solid #ffd34d}
+.cluster{position:absolute;transform:translate(-50%,-50%);z-index:4;width:44px;height:44px;border-radius:50%;background:rgba(22,104,220,.88);color:#fff;border:2px solid #fff;display:none;place-items:center;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+.mapbox.clustered .marker{display:none}
+.mapbox.clustered .cluster{display:grid}
+.map-legend{position:absolute;left:10px;bottom:10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--muted);display:flex;gap:13px;z-index:5;flex-wrap:wrap}
+.map-info{position:absolute;right:10px;bottom:10px;z-index:6;width:264px;max-width:calc(100% - 20px)}
+.map-info .card{box-shadow:var(--shadow);padding:13px}
+.map-info dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin:8px 0 0}
+.map-info dt{color:var(--muted)}
+.map-info dd{margin:0}
+.mapbox.fs{position:fixed;inset:0;z-index:120;border-radius:0;min-height:100vh}
+.traffic-layer{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:2}
+.mapbox.traffic .traffic-layer{display:block}
+
+/* ---------- 轨迹 ---------- */
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--border);flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:0 16px;min-height:40px;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.metric-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.metric{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:12px;text-align:center}
+.metric b{font-size:20px;display:block}
+.metric span{font-size:12px;color:var(--muted)}
+.track-map{position:relative;height:300px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#dcebf7}
+.track-map svg{position:absolute;inset:0;width:100%;height:100%}
+.play-dot{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--primary);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);transform:translate(-50%,-50%);z-index:4}
+.play-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.play-ctrl input[type=range]{flex:1;min-width:140px;accent-color:var(--primary)}
+
+/* ---------- 报表 / 其它 ---------- */
+.report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.report-card{text-align:left;display:flex;gap:13px;align-items:flex-start;width:100%}
+.report-card:hover{border-color:var(--primary)}
+.report-card.on{border-color:var(--primary);background:var(--primary-soft)}
+.report-card .ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--primary-soft);color:var(--primary)}
+.report-card .ic svg{width:22px;height:22px}
+.report-card b{font-size:14.5px;display:block}
+.report-card span{font-size:12.5px;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.progress{height:8px;background:var(--surface-3);border-radius:99px;overflow:hidden;min-width:90px}
+.progress i{display:block;height:100%;background:var(--primary);border-radius:99px}
+.settings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.hint{font-size:12.5px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+
+@media (max-width:1080px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .home-grid,.two-col{grid-template-columns:1fr}
+  .monitor-grid{grid-template-columns:1fr}
+  .metric-row{grid-template-columns:repeat(3,1fr)}
+  .report-grid,.settings-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:720px){
+  .shell{flex-direction:column}
+  .sidebar{width:100%;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--border);padding:8px}
+  .sidebar .side-title{width:100%;padding:2px 6px 4px}
+  .side-item{width:auto;padding:0 10px;min-height:38px}
+  .content{padding:12px}
+  .brand small{display:none}
+  .mainnav button{padding:0 12px;font-size:14px;min-height:48px}
+  .brand{min-height:48px}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .metric-row{grid-template-columns:repeat(2,1fr)}
+  .report-grid,.settings-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .login-intro h1{font-size:27px}
+  .login-main{gap:26px}
+  .mapbox{min-height:360px}
+  .userbox .ustat{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 登录页 ================= -->
+<div id="loginView">
+  <div class="login-top">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><path d="M3 16v-4l2-5h11l3 5h2v4h-2.2M3 16h2.2M3 16v3h2v-3m13.8 0v3h2v-3m-13.6 0h13.6"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></svg></div>
+    <div><b>车辆运营平台</b><span>VEHICLE OPERATION PLATFORM</span></div>
+  </div>
+  <div class="login-main">
+    <div class="login-intro">
+      <h1>道路运输车辆<br/>动态监控与运营管理</h1>
+      <p>面向道路运输企业的车辆定位、轨迹回放、告警监管与运营报表一体化平台，示例数据随页面预置，打开即可体验全部功能。</p>
+      <div class="intro-stats">
+        <div><b>24</b><span>示例运营车辆</span></div>
+        <div><b>5</b><span>业务模块</span></div>
+        <div><b>6</b><span>运营报表</span></div>
+      </div>
+      <ul class="intro-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#8fd0a8" stroke-width="2.2"><path d="M4 12.5l5 5L20 6.5"/></svg>实时监控地图：车辆点位、状态与停车记录一览</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#8fd0a8" stroke-width="2.2"><path d="M4 12.5l5 5L20 6.5"/></svg>轨迹分析五页签：回放、停车、超速与告警明细</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="#8fd0a8" stroke-width="2.2"><path d="M4 12.5l5 5L20 6.5"/></svg>车辆档案、终端指令、行驶记录仪查询齐全</li>
+      </ul>
+    </div>
+    <form class="login-card" id="loginForm" autocomplete="off">
+      <h2>用户登录</h2>
+      <div class="sub">登录后进入运营平台工作台</div>
+      <div class="login-err" id="loginErr" role="alert"></div>
+      <label class="field"><span>用户名</span><input class="input" id="loginUser" value="admin" placeholder="请输入用户名" /></label>
+      <label class="field"><span>密码</span><input class="input" id="loginPwd" type="password" placeholder="请输入密码" /></label>
+      <label class="field"><span>图形验证码</span>
+        <span class="captcha-row">
+          <input class="input" id="loginCaptcha" placeholder="请输入验证码" maxlength="4" />
+          <span class="captcha-box" id="captchaBox" title="点击刷新验证码" role="button" aria-label="刷新验证码"></span>
+        </span>
+      </label>
+      <button class="btn primary w100" type="submit" style="min-height:42px;font-size:15px">登 录</button>
+      <div class="login-note">演示账号：<b>admin</b>，密码任意填写即可登录；验证码点击图片可刷新。本页面数据均为虚构示例，刷新后重置。</div>
+    </form>
+  </div>
+  <div class="login-foot">车辆运营平台</div>
+</div>
+
+<!-- ================= 应用主体 ================= -->
+<div id="appView">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><path d="M3 16v-4l2-5h11l3 5h2v4h-2.2M3 16h2.2M3 16v3h2v-3m13.8 0v3h2v-3m-13.6 0h13.6"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></svg></div>
+      <div><b>车辆运营平台</b><small>VEHICLE OPERATION PLATFORM</small></div>
+    </div>
+    <nav class="mainnav" id="mainNav" aria-label="主导航"></nav>
+    <div class="userbox">
+      <span class="ustat"><span class="dot g"></span>帐号状态：正常</span>
+      <span class="ustat" id="clock"></span>
+      <button type="button" id="welcomeBtn">欢迎您，admin</button>
+      <button type="button" id="pwdBtn">修改密码</button>
+      <button type="button" id="logoutBtn">注销</button>
+    </div>
+  </div>
+  <div class="shell">
+    <aside class="sidebar" id="sideBar" aria-label="模块菜单"></aside>
+    <main class="content" id="content"></main>
+  </div>
+  <div class="statusbar" id="statusBar"></div>
+</div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <header><h3 id="modalTitle">编辑</h3><button class="x-btn" id="modalClose" aria-label="关闭">×</button></header>
+    <div class="body" id="modalBody"></div>
+    <footer id="modalFoot"></footer>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ================= 基础工具 ================= */
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return (n<10?'0':'')+n}
+function nowStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2400)}
+function downloadCSV(name,rows){
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},300);
+}
+var ICON={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.4 19H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h2.6"/></svg>',
+  fence:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  station:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h18M15 9h4a1 1 0 0 1 1 1v5a2.5 2.5 0 0 0 5 0V9.5L22 6"/><path d="M8 7h4M8 11h4M8 15h4"/></svg>',
+  gauge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4.5-4.5"/><path d="M3 18h18"/></svg>',
+  cmd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 9l3 3-3 3M12.5 15H17M8 21h8"/></svg>',
+  truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>',
+  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12v5M12.5 9v8M16 13v4"/></svg>',
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v11m0 0l-4-4m4 4l4-4M4 19h16"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>'
+};
+
+/* ================= 示例数据：24 辆虚构车辆 ================= */
+var ORGS=['城北物流分公司','城南货运分公司','东部快运分公司','西部配送分公司','港区集运分公司'];
+var DRIVERS=['王建国','李志强','张伟','刘海峰','陈国强','赵明轩','孙立军','周文斌','吴建军','郑永强','冯国平','林志远','徐建华','马文龙','朱国庆','胡志明','郭建军','何俊杰','高志强','罗文斌','梁国华','宋建平','谢志远','韩文军'];
+var PLATES=['京A·D3826','京A·K5719','京B·M2048','津A·P6631','沪A·H9274','沪C·T3158','苏A·N8842','苏E·Q1276','浙A·F5509','浙B·W7391','粤A·G6618','粤B·S9035','川A·L4472','川B·D2087','鲁A·J7754','鲁B·R3320','豫A·C9916','豫C·K1185','鄂A·X6640','湘A·U5527','冀A·V8803','陕A·Y2294','辽A·Z4417','晋A·B6673'];
+var COLORS=['蓝色','黄色','绿色','白色','灰色'];
+var VTYPES=['重型厢式货车','重型半挂牵引车','中型厢式货车','轻型栏板货车','重型罐式货车','冷藏车'];
+var AREAS=[['北京市','朝阳区','朝阳北路物流园'],['北京市','大兴区','京南物流基地'],['天津市','西青区','王稳庄货运站'],['上海市','嘉定区','江桥物流中心'],['南京市','江宁区','麒麟运输枢纽'],['苏州市','吴中区','甪直分拨中心'],['杭州市','萧山区','传化公路港'],['宁波市','镇海区','港区集卡停车场'],['广州市','白云区','太和货运市场'],['深圳市','龙岗区','平湖物流园'],['成都市','新都区','传化物流基地'],['绵阳市','涪城区','城南货运站'],['济南市','历城区','盖世物流园'],['青岛市','城阳区','即墨分拨中心'],['郑州市','管城区','圃田物流园'],['洛阳市','洛龙区','关林货运站'],['武汉市','东西湖区','舵落口物流园'],['长沙市','长沙县','黄兴物流园'],['石家庄市','长安区','南三条货运站'],['西安市','未央区','贝斯特物流园'],['沈阳市','于洪区','五爱物流基地'],['太原市','小店区','武宿物流园']];
+var TODAY='2026-12-08';
+function dstr(off){var d=new Date(2026,11,8+off);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+var vehicles=PLATES.map(function(plate,i){
+  var online=i%6!==5; var moving=online&&i%3!==2;
+  return {
+    id:i+1, plate:plate, org:ORGS[i%5], color:COLORS[i%5], type:VTYPES[i%6],
+    driver:DRIVERS[i], phone:'138'+pad(10000000+i*137913).slice(0,8),
+    terminal:'TD'+(86041000+i*37), sim:'89860'+(4110000000+i*613),
+    status:!online?'离线':(moving?'行驶':'停车'),
+    speed:moving?28+(i*7)%58:0,
+    dir:['北','东北','东','东南','南','西南','西','西北'][i%8],
+    lng:+(112.4+(i*1.37)%9.6).toFixed(4), lat:+(26.8+(i*0.93)%9.4).toFixed(4),
+    mileage:+(186.4+i*23.7).toFixed(1),
+    loc:AREAS[i%AREAS.length][0]+AREAS[i%AREAS.length][1]+' · '+AREAS[i%AREAS.length][2]+'附近',
+    province:AREAS[i%AREAS.length][0],
+    fav:i%5===0, x:6+(i*37)%88, y:14+(i*53)%68,
+    vin:'LZGJL4'+(100000+i*7919), engine:'YC6L'+(280+i*3),
+    brand:['东风天龙','解放J6P','重汽汕德卡','福田欧曼','陕汽德龙','江淮格尔发'][i%6],
+    regDate:dstr(-900-i*31), installDate:dstr(-880-i*31), netExpire:dstr(160-i*17),
+    annual:dstr((i%9)-3), insurance:dstr((i*3%11)-4), license:dstr((i*2%13)-5),
+    driverLic:dstr((i*5%12)-2), qual:dstr((i*7%10)-6),
+    operate:'营运', regStatus:'已注册', installStatus:'已安装',
+    locState:online?'定位':'未定位', alarm:moving&&i%7===3?'超速告警':'正常',
+    lastTime:TODAY+' '+(online?pad(8+(i%9))+':'+pad((i*7)%60)+':'+pad((i*13)%60):'07:'+pad((i*3)%60)+':12')
+  };
+});
+function onlineCount(){return vehicles.filter(function(v){return v.status!=='离线'}).length}
+function movingCount(){return vehicles.filter(function(v){return v.status==='行驶'}).length}
+
+/* 其它示例数据 */
+var pois=[
+  {id:1,name:'京南物流基地',type:'仓库',addr:'北京市大兴区黄村镇',lng:116.3412,lat:39.7261,contact:'赵站长',phone:'13911020031',remark:'总部仓储'},
+  {id:2,name:'传化公路港（成都）',type:'物流园',addr:'成都市新都区物流大道',lng:104.1605,lat:30.7789,contact:'刘经理',phone:'13688041152',remark:'西南分拨'},
+  {id:3,name:'太和货运市场',type:'货运市场',addr:'广州市白云区太和镇',lng:113.3421,lat:23.2516,contact:'陈主管',phone:'13533490876',remark:'华南集散'},
+  {id:4,name:'江桥物流中心',type:'物流园',addr:'上海市嘉定区江桥镇',lng:121.3418,lat:31.2452,contact:'吴经理',phone:'13817265540',remark:'华东分拨'},
+  {id:5,name:'G2京沪高速临沂服务区',type:'服务区',addr:'京沪高速K618处',lng:118.3427,lat:35.1045,contact:'—',phone:'—',remark:'指定休息点'}
+];
+var lines=[
+  {id:1,name:'京广干线（北京—广州）',start:'京南物流基地',end:'太和货运市场',len:2118,stops:6,status:'启用',remark:'每日两班'},
+  {id:2,name:'沪蓉干线（上海—成都）',start:'江桥物流中心',end:'传化公路港（成都）',len:1962,stops:5,status:'启用',remark:'隔日一班'},
+  {id:3,name:'京沪干线（北京—上海）',start:'京南物流基地',end:'江桥物流中心',len:1213,stops:4,status:'启用',remark:'每日一班'},
+  {id:4,name:'环渤海短驳线',start:'京南物流基地',end:'王稳庄货运站',len:138,stops:2,status:'停用',remark:'季节性线路'}
+];
+var fences=[
+  {id:1,name:'京南物流基地围栏',shape:'多边形',area:'北京市大兴区',radius:'—',rule:'进出告警',status:'启用',count:24},
+  {id:2,name:'港区限行围栏',shape:'圆形',area:'宁波市镇海区',radius:'3.5 km',rule:'进入告警',status:'启用',count:8},
+  {id:3,name:'成都市区禁行区',shape:'多边形',area:'成都市绕城以内',radius:'—',rule:'进入告警',status:'启用',count:11},
+  {id:4,name:'太和货运市场围栏',shape:'矩形',area:'广州市白云区',radius:'—',rule:'进出告警',status:'停用',count:15}
+];
+var stations=[
+  {id:1,name:'北京总站',addr:'北京市大兴区京南物流基地1号库',manager:'赵站长',phone:'13911020031',vehs:9,status:'运营中'},
+  {id:2,name:'上海分站',addr:'上海市嘉定区江桥物流中心B区',manager:'吴经理',phone:'13817265540',vehs:6,status:'运营中'},
+  {id:3,name:'广州分站',addr:'广州市白云区太和货运市场东门',manager:'陈主管',phone:'13533490876',vehs:5,status:'运营中'},
+  {id:4,name:'成都分站',addr:'成都市新都区传化公路港3号楼',manager:'刘经理',phone:'13688041152',vehs:4,status:'运营中'}
+];
+var issues=[
+  {id:1,title:'京A·D3826 终端偶发离线，已安排检修',time:'2026-12-07 16:20',status:'处理中'},
+  {id:2,title:'11月停车明细报表口径确认',time:'2026-12-06 10:05',status:'已回复'},
+  {id:3,title:'申请新增「港区限行围栏」进出告警',time:'2026-12-05 09:41',status:'已回复'}
+];
+var notices=[
+  {title:'关于做好冬季道路运输安全生产工作的通知',time:'2026-12-06'},
+  {title:'平台将于12月13日 00:00—02:00 进行系统维护',time:'2026-12-05'},
+  {title:'新版《道路运输车辆动态监督管理办法》解读',time:'2026-12-02'},
+  {title:'12月从业资格证到期人员名单已发布',time:'2026-11-28'}
+];
+var downloads=[
+  {id:1,name:'车辆日里程报表_20261207.xlsx',type:'报表导出',size:'86 KB',time:TODAY+' 09:12:44',status:'已完成',prog:100},
+  {id:2,name:'停车明细报表_20261206.xlsx',type:'报表导出',size:'—',time:TODAY+' 10:03:18',status:'生成中',prog:62},
+  {id:3,name:'车辆信息管理导出_20261205.xlsx',type:'车辆导出',size:'124 KB',time:'2026-12-05 15:47:02',status:'已完成',prog:100}
+];
+var cmdRecords=[
+  {id:1,plate:'京A·D3826',type:'参数下发',content:'定位模式：GPS+北斗；输出频率 30s',time:TODAY+' 08:52:10',state:'已反馈'},
+  {id:2,plate:'沪A·H9274',type:'参数查询',content:'查询 GNSS 参数',time:TODAY+' 09:05:37',state:'已反馈'},
+  {id:3,plate:'粤B·S9035',type:'参数下发',content:'采集频率 15s；按距离上传',time:TODAY+' 09:41:26',state:'未反馈'}
+];
+var unfeedback=1;
+var settings={company:'示范运输有限公司',prefix:'DEMO',heartbeat:60,overspeed:100,restMin:20,fatigueH:4,uploadMode:'按时间上传',alarmPush:true,smsNotice:false,mapCenter:'116.404,39.915',zoom:10};
+
+/* ================= 弹窗 / 登录 ================= */
+var modalCb=null;
+function openModal(title,bodyHtml,footBtns,cb){
+  $('#modalTitle').textContent=title;$('#modalBody').innerHTML=bodyHtml;
+  var f=$('#modalFoot');f.innerHTML='';
+  (footBtns||[{label:'取消'},{label:'确定',primary:true}]).forEach(function(b,i){
+    var btn=document.createElement('button');btn.className='btn'+(b.primary?' primary':'');btn.textContent=b.label;
+    btn.onclick=function(){if(b.primary&&cb){if(cb()===false)return}closeModal()};
+    f.appendChild(btn);
+  });
+  modalCb=cb;$('#modalMask').classList.add('open');
+}
+function closeModal(){$('#modalMask').classList.remove('open')}
+$('#modalClose').onclick=closeModal;
+$('#modalMask').addEventListener('click',function(e){if(e.target===this)closeModal()});
+
+var captchaCode='';
+function drawCaptcha(){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code='',html='';
+  var cols=['#1668dc','#d64545','#1d9e75','#e07f13','#7a4fd0','#0e7fa8'];
+  for(var i=0;i<4;i++){var c=chars[Math.floor(Math.random()*chars.length)];code+=c;
+    html+='<i style="color:'+cols[i%cols.length]+';transform:rotate('+((i*13)%17-8)+'deg)">'+c+'</i>';}
+  captchaCode=code;$('#captchaBox').innerHTML=html;
+}
+drawCaptcha();
+$('#captchaBox').onclick=drawCaptcha;
+$('#loginForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var u=$('#loginUser').value.trim(),p=$('#loginPwd').value,c=$('#loginCaptcha').value.trim().toUpperCase(),err=$('#loginErr');
+  function fail(m){err.textContent=m;err.classList.add('show');drawCaptcha();$('#loginCaptcha').value=''}
+  if(u!=='admin')return fail('用户名不正确，演示账号为 admin。');
+  if(!p)return fail('请输入密码（演示环境任意密码即可）。');
+  if(c!==captchaCode)return fail('图形验证码不正确，请重新输入。');
+  err.classList.remove('show');
+  $('#loginView').style.display='none';$('#appView').classList.add('on');
+  goto('home','home');toast('登录成功，欢迎使用车辆运营平台');
+});
+$('#logoutBtn').onclick=function(){
+  openModal('注销登录','<p>确定要退出车辆运营平台吗？未保存的页面内修改将丢失。</p>',
+    [{label:'取消'},{label:'退出',primary:true}],function(){
+      $('#appView').classList.remove('on');$('#loginView').style.display='flex';drawCaptcha();
+    });
+};
+$('#welcomeBtn').onclick=function(){toast('当前登录帐号：admin（管理员）')};
+$('#pwdBtn').onclick=function(){
+  openModal('修改密码',
+    '<div class="form-grid"><label class="field full"><span>原密码</span><input class="input" type="password" id="oldPwd"></label>'+
+    '<label class="field"><span>新密码</span><input class="input" type="password" id="newPwd"></label>'+
+    '<label class="field"><span>确认新密码</span><input class="input" type="password" id="newPwd2"></label></div>',
+    [{label:'取消'},{label:'保存',primary:true}],function(){
+      if(!$('#newPwd').value||$('#newPwd').value!==$('#newPwd2').value){toast('两次输入的新密码不一致');return false}
+      toast('密码修改成功（演示环境，不实际生效）');
+    });
+};
+setInterval(function(){var el=$('#clock');if(el)el.textContent=nowStr()},1000);
+
+/* ================= 导航框架 ================= */
+var MODULES=[
+  {key:'home',label:'首页',items:[{page:'home',label:'运营总览',icon:'home'}]},
+  {key:'monitor',label:'车辆监控',items:[
+    {page:'monitor',label:'实时监控',icon:'pin'},{page:'track',label:'轨迹分析',icon:'route'},
+    {page:'poi',label:'POI管理',icon:'pin'},{page:'line',label:'线路管理',icon:'route'},
+    {page:'fence',label:'围栏管理',icon:'fence'},{page:'station',label:'站点管理',icon:'station'}]},
+  {key:'supervise',label:'运营监管',items:[
+    {page:'recorder',label:'行驶记录仪查询',icon:'gauge'},{page:'command',label:'终端指令管理',icon:'cmd'}]},
+  {key:'manage',label:'运营管理',items:[
+    {page:'vehicles',label:'车辆信息管理',icon:'truck'},{page:'reports',label:'报表管理',icon:'report'},
+    {page:'downloads',label:'下载中心',icon:'dl'}]},
+  {key:'system',label:'系统管理',items:[{page:'settings',label:'系统参数设置',icon:'gear'}]}
+];
+var curModule='home',curPage='home';
+var navEl=$('#mainNav');
+MODULES.forEach(function(m){
+  var b=document.createElement('button');b.type='button';b.textContent=m.label;b.dataset.mod=m.key;
+  b.onclick=function(){goto(m.key,m.items[0].page)};navEl.appendChild(b);
+});
+function renderSidebar(){
+  var m=MODULES.filter(function(x){return x.key===curModule})[0];
+  var sb=$('#sideBar');
+  sb.innerHTML='<div class="side-title">'+esc(m.label)+' · 菜单</div>'+m.items.map(function(it){
+    return '<button type="button" class="side-item'+(it.page===curPage?' on':'')+'" data-page="'+it.page+'">'+ICON[it.icon]+esc(it.label)+'</button>';
+  }).join('');
+  $$('.side-item',sb).forEach(function(b){b.onclick=function(){goto(curModule,b.dataset.page)}});
+}
+function goto(mod,page){
+  curModule=mod;curPage=page;
+  $$('#mainNav button').forEach(function(b){b.classList.toggle('on',b.dataset.mod===mod)});
+  renderSidebar();renderStatus();
+  var fn=RENDER[page];if(fn)fn($('#content'));
+  window.scrollTo(0,0);
+}
+function renderStatus(){
+  $('#statusBar').innerHTML=
+    '<span>未反馈指令 <b>'+unfeedback+'</b> 条</span>'+
+    '<span>在线车辆 <b>'+onlineCount()+'</b> 辆</span>'+
+    '<span>在线率 <b>'+Math.round(onlineCount()/vehicles.length*100)+'%</b></span>'+
+    '<span>运营车辆 <b>'+vehicles.length+'</b> 辆</span>'+
+    '<span class="sp"></span>'+
+    '<span>'+esc(settings.company)+'</span>'+
+    '<button class="btn small" id="fbBtn" type="button">信息反馈</button>';
+  $('#fbBtn').onclick=function(){
+    openModal('信息反馈','<div class="form-grid"><label class="field full"><span>问题标题</span><input class="input" id="fbTitle" placeholder="请简要描述问题"></label>'+
+      '<label class="field full"><span>问题描述</span><textarea class="input" id="fbDesc" placeholder="请填写问题详情"></textarea></label></div>',
+      [{label:'取消'},{label:'提交',primary:true}],function(){
+        var t=$('#fbTitle').value.trim();if(!t){toast('请填写问题标题');return false}
+        issues.unshift({id:Date.now(),title:t,time:nowStr().slice(0,16),status:'待处理'});
+        toast('反馈已提交，可在首页「我的问题」查看');if(curPage==='home')RENDER.home($('#content'));
+      });
+  };
+}
+var RENDER={};
+</script>
+<script>
+/* ================= 首页 ================= */
+var ALARM_DATA={
+  day:{labels:['00时','02时','04时','06时','08时','10时','12时','14时','16时','18时','20时','22时'],
+    sev:[1,0,1,2,3,2,1,2,3,2,1,1],mid:[2,1,2,4,6,5,4,5,6,4,3,2],low:[4,3,3,6,9,8,6,7,9,7,5,4],tip:[6,5,4,8,12,10,9,11,12,9,7,6]},
+  week:{labels:['周一','周二','周三','周四','周五','周六','周日'],
+    sev:[9,7,11,8,10,6,5],mid:[28,24,31,26,29,19,16],low:[52,47,58,50,55,38,33],tip:[74,68,80,72,77,55,49]},
+  month:{labels:['第1周','第2周','第3周','第4周'],
+    sev:[34,29,38,31],mid:[112,104,121,109],low:[214,198,226,205],tip:[301,286,312,294]}
+};
+function alarmChart(mode){
+  var d=ALARM_DATA[mode],W=680,H=230,pl=34,pr=8,pt=12,pb=26,cw=W-pl-pr,ch=H-pt-pb;
+  var max=0;d.sev.concat(d.mid,d.low,d.tip).forEach(function(v){if(v>max)max=v});max=Math.ceil(max*1.15);
+  function X(i){return pl+cw*(d.labels.length===1?0.5:i/(d.labels.length-1))}
+  function Y(v){return pt+ch-(v/max)*ch}
+  var grid='',i,v;
+  for(i=0;i<=4;i++){v=max*i/4;grid+='<line x1="'+pl+'" y1="'+Y(v)+'" x2="'+(W-pr)+'" y2="'+Y(v)+'" stroke="var(--border)" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10.5" fill="var(--faint)">'+Math.round(v)+'</text>'}
+  d.labels.forEach(function(l,i){grid+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10.5" fill="var(--faint)">'+l+'</text>'});
+  function series(arr,color){var pts=arr.map(function(v,i){return X(i)+','+Y(v)}).join(' ');
+    return '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linejoin="round"/>'+
+      arr.map(function(v,i){return '<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+color+'"><title>'+v+'</title></circle>'}).join('')}
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="告警趋势图">'+grid+
+    series(d.tip,'#4d94f0')+series(d.low,'#b98a04')+series(d.mid,'#e07f13')+series(d.sev,'#d64545')+'</svg>';
+}
+function remindRows(){
+  var defs=[['annual','年检到期','年检'],['driverLic','驾驶证到期','驾驶证'],['insurance','保险到期','保险'],['qual','从业资格证到期','从业资格证'],['license','行驶证到期','行驶证']];
+  var out=[];
+  vehicles.forEach(function(v){defs.forEach(function(df){
+    var days=Math.round((new Date(v[df[0]])-new Date(TODAY))/86400000);
+    if(days<=30)out.push({type:df[1],tag:df[2],plate:v.plate,driver:v.driver,date:v[df[0]],days:days});
+  })});
+  out.sort(function(a,b){return a.days-b.days});return out.slice(0,8);
+}
+RENDER.home=function(el){
+  var oc=onlineCount(),mc=movingCount();
+  var expired=remindRows().filter(function(r){return r.days<0}).length;
+  el.innerHTML=
+  '<div class="page on">'+
+  '<div class="page-head"><div><h2>运营总览</h2><p>'+esc(settings.company)+' · 数据更新时间 '+nowStr()+'</p></div>'+
+  '<button class="btn" type="button" id="homeRefresh">刷新数据</button></div>'+
+  '<div class="kpi-row">'+
+    '<div class="kpi"><div class="ic blue">'+ICON.truck+'</div><div><b>'+vehicles.length+'</b><span>运营车辆总数（辆）</span><small style="color:var(--green)">覆盖 '+ORGS.length+' 个分公司</small></div></div>'+
+    '<div class="kpi"><div class="ic green">'+ICON.pin+'</div><div><b>'+oc+'</b><span>在线车辆（辆）</span><small style="color:var(--muted)">在线率 '+Math.round(oc/vehicles.length*100)+'%</small></div></div>'+
+    '<div class="kpi"><div class="ic orange">'+ICON.route+'</div><div><b>'+mc+'</b><span>行驶中（辆）</span><small style="color:var(--muted)">停车 '+(oc-mc)+' 辆 · 离线 '+(vehicles.length-oc)+' 辆</small></div></div>'+
+    '<div class="kpi"><div class="ic red">'+ICON.bell+'</div><div><b>'+expired+'</b><span>已过期证照（项）</span><small style="color:var(--red)">请及时办理续期</small></div></div>'+
+  '</div>'+
+  '<div class="home-grid"><div style="display:flex;flex-direction:column;gap:14px;min-width:0">'+
+    '<section class="card"><div class="card-head"><h3>告警趋势</h3><span class="seg" id="alarmSeg"><button data-m="day" class="on">日</button><button data-m="week">周</button><button data-m="month">月</button></span></div>'+
+    '<div class="legend" style="margin-bottom:8px"><span><i style="background:#d64545"></i>严重</span><span><i style="background:#e07f13"></i>中等</span><span><i style="background:#b98a04"></i>一般</span><span><i style="background:#4d94f0"></i>提示</span></div>'+
+    '<div id="alarmChart">'+alarmChart('day')+'</div></section>'+
+    '<section class="card"><div class="card-head"><h3>到期提醒</h3><span class="hint">未来 30 天内到期 / 已过期</span></div><div class="remind-list">'+
+      remindRows().map(function(r){
+        var chip=r.days<0?'<span class="chip red">已过期 '+Math.abs(r.days)+' 天</span>':(r.days<=7?'<span class="chip orange">剩余 '+r.days+' 天</span>':'<span class="chip yellow">剩余 '+r.days+' 天</span>');
+        return '<div class="remind"><span class="chip blue">'+r.tag+'</span><span class="grow"><b>'+r.plate+'</b> · '+esc(r.driver)+' · '+r.type+'</span><span class="hint">'+r.date+'</span>'+chip+'</div>';
+      }).join('')+
+    '</div></section>'+
+  '</div><div style="display:flex;flex-direction:column;gap:14px;min-width:0">'+
+    '<section class="card"><div class="card-head"><h3>按省份路况</h3><span class="hint">主要途经路段</span></div>'+
+      [['北京市','京沪高速 G2','畅通','green'],['河北省','京港澳高速 G4','缓行','orange'],['山东省','济广高速 G35','畅通','green'],['江苏省','沪蓉高速 G42','施工','yellow'],['广东省','沈海高速 G15','畅通','green'],['四川省','成渝环线 G93','缓行','orange']].map(function(r){
+        return '<div class="road-row"><span>'+r[0]+' · '+r[1]+'</span><span class="chip '+r[3]+'">'+r[2]+'</span></div>'}).join('')+
+    '</section>'+
+    '<section class="card"><div class="card-head"><h3>系统公告</h3></div><ul class="clean notice-list">'+
+      notices.map(function(n){return '<li><time>'+n.time+'</time><span>'+esc(n.title)+'</span></li>'}).join('')+'</ul></section>'+
+    '<section class="card"><div class="card-head"><h3>我的问题</h3><button class="btn small" id="issueNew" type="button">新建反馈</button></div><ul class="clean issue-list">'+
+      issues.map(function(it){return '<li><span style="flex:1">'+esc(it.title)+'</span><span class="chip '+(it.status==='已回复'?'green':it.status==='处理中'?'orange':'blue')+'">'+it.status+'</span></li>'}).join('')+'</ul></section>'+
+  '</div></div></div>';
+  $$('#alarmSeg button').forEach(function(b){b.onclick=function(){
+    $$('#alarmSeg button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    $('#alarmChart').innerHTML=alarmChart(b.dataset.m);}});
+  $('#homeRefresh').onclick=function(){RENDER.home(el);toast('数据已刷新')};
+  $('#issueNew').onclick=function(){$('#fbBtn').click()};
+};
+
+/* ================= 实时监控 ================= */
+var monState={checked:{},selected:null,onlyOnline:false,favOnly:false,kw:'',org:'全部组织',mode:'map',cols:null};
+vehicles.forEach(function(v,i){if(i<6)monState.checked[v.id]=true});
+monState.selected=vehicles[0].id;
+var MON_COLS=[['plate','车牌号'],['status','状态'],['lastTime','定位时间'],['lnglat','经纬度'],['speed','速度(km/h)'],['dir','方向'],['mileage','今日里程(km)'],['org','所属企业'],['driver','驾驶员'],['phone','联系电话'],['terminal','终端号'],['sim','SIM卡号'],['locState','定位状态'],['alarm','告警状态'],['loc','位置描述']];
+monState.cols={};MON_COLS.forEach(function(c){monState.cols[c[0]]=true});
+function monVeh(v,key){
+  if(key==='lnglat')return v.lng.toFixed(4)+', '+v.lat.toFixed(4);
+  if(key==='status')return '<span class="chip '+(v.status==='行驶'?'green':v.status==='停车'?'orange':'gray')+'">'+v.status+'</span>';
+  if(key==='alarm')return v.alarm==='正常'?'<span class="chip green">正常</span>':'<span class="chip red">'+v.alarm+'</span>';
+  if(key==='locState')return v.locState==='定位'?'<span class="chip blue">定位</span>':'<span class="chip gray">未定位</span>';
+  return esc(v[key]);
+}
+RENDER.monitor=function(el){
+  el.innerHTML='<div class="page on">'+
+  '<div class="page-head"><div><h2>实时监控</h2><p>车辆点位每 5 秒模拟刷新一次，勾选车辆后在下方查看状态与停车记录</p></div>'+
+  '<div class="toolbar"><button class="btn" id="monExport" type="button">导出选中车辆</button>'+
+  '<span style="position:relative"><button class="btn" id="colBtn" type="button">自定义列 ▾</button>'+
+  '<span id="colMenu" style="display:none;position:absolute;right:0;top:42px;background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow);padding:8px 10px;z-index:30;min-width:170px"></span></span></div></div>'+
+  '<div class="monitor-grid">'+
+    '<section class="card" style="padding:12px"><div class="filterbar" style="margin-bottom:8px"><span class="grow"><input class="input" id="monKw" placeholder="搜索车牌 / 驾驶员"></span><button class="btn primary" id="monSearch" type="button">搜索</button></div>'+
+    '<label class="checkline"><input type="checkbox" id="monFav"> 我的关注</label>'+
+    '<label class="checkline"><input type="checkbox" id="monOnline"> 仅显示在线</label>'+
+    '<div class="side-title" style="font-size:12px;color:var(--faint);padding:8px 2px 4px">组织结构</div><div class="tree-box" id="monTree"></div>'+
+    '<div class="side-title" style="font-size:12px;color:var(--faint);padding:10px 2px 4px">车辆列表</div><div class="veh-list" id="monList"></div></section>'+
+    '<section><div class="mapbox" id="mapBox">'+
+      '<svg class="roads" viewBox="0 0 800 520" preserveAspectRatio="none" aria-hidden="true">'+
+      '<rect width="800" height="520" fill="#dcebf7" class="mapbg"/><g stroke="#ffffff" stroke-width="14" opacity=".8"><path d="M-10 130 C180 110 340 170 810 130"/><path d="M-10 330 C220 300 480 360 810 320"/><path d="M140 -10 C170 180 120 340 160 530"/><path d="M430 -10 C410 160 470 330 440 530"/><path d="M660 -10 C640 170 690 330 660 530"/></g>'+
+      '<g stroke="#f4c95d" stroke-width="4" fill="none"><path d="M-10 130 C180 110 340 170 810 130"/><path d="M430 -10 C410 160 470 330 440 530"/></g>'+
+      '<g fill="#bcd6a8"><rect x="30" y="30" width="90" height="60" rx="10"/><rect x="540" y="380" width="120" height="70" rx="10"/><rect x="600" y="40" width="80" height="54" rx="10"/></g>'+
+      '<path d="M180 430 C300 400 380 440 520 410 C620 390 700 420 780 400" stroke="#7fb6e8" stroke-width="12" fill="none" opacity=".7"/></svg>'+
+      '<svg class="traffic-layer" viewBox="0 0 800 520" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 130 C180 110 340 170 810 130" stroke="#1d9e75" stroke-width="6" fill="none" opacity=".75"/><path d="M430 -10 C410 160 470 330 440 530" stroke="#e07f13" stroke-width="6" fill="none" opacity=".75"/><path d="M-10 330 C220 300 480 360 810 320" stroke="#d64545" stroke-width="6" fill="none" opacity=".6"/></svg>'+
+      '<div class="map-tools"><span class="group" id="mapMode"><button data-m="map" class="on" type="button">地图</button><button data-m="satellite" type="button">卫星</button></span>'+
+      '<span class="group" id="mapOpt"><button data-m="cluster" type="button">聚合</button><button data-m="traffic" type="button">路况</button><button data-m="fs" type="button">全屏</button></span>'+
+      '<span class="sp"></span>'+
+      '<span class="searchbox"><input id="poiKw" placeholder="POI 搜索，如物流园"><button id="poiGo" type="button">搜索</button></span>'+
+      '<button class="btn" id="areaBtn" type="button" style="box-shadow:0 2px 8px rgba(20,50,90,.15)">区域查车</button></div>'+
+      '<div id="markerLayer"></div>'+
+      '<div class="cluster" data-c="1" style="left:30%;top:36%">9</div><div class="cluster" data-c="2" style="left:62%;top:58%">8</div><div class="cluster" data-c="3" style="left:78%;top:26%">7</div>'+
+      '<div class="map-legend"><span><span class="dot g"></span> 行驶</span><span><span class="dot o"></span> 停车</span><span><span class="dot gr"></span> 离线</span></div>'+
+      '<div class="map-info" id="mapInfo"></div>'+
+    '</div></section>'+
+  '</div>'+
+  '<section class="card"><div class="card-head"><h3>选中车辆状态 / 停车记录</h3><span class="hint" id="monCount"></span></div><div class="table-wrap"><table id="monTable"></table></div></section>'+
+  '</div>';
+
+  function treeHtml(){
+    var html='<div class="tree-org" data-org="全部组织">全部组织<span class="cnt">'+vehicles.length+' 辆</span></div>';
+    ORGS.forEach(function(o){var n=vehicles.filter(function(v){return v.org===o}).length;
+      html+='<div class="tree-org" data-org="'+o+'" style="padding-left:20px;font-weight:500">'+o+'<span class="cnt">'+n+' 辆</span></div>'});
+    $('#monTree').innerHTML=html;
+    $$('#monTree .tree-org').forEach(function(t){t.onclick=function(){monState.org=t.dataset.org;drawList()}});
+  }
+  function visibleVehs(){
+    return vehicles.filter(function(v){
+      if(monState.org!=='全部组织'&&v.org!==monState.org)return false;
+      if(monState.onlyOnline&&v.status==='离线')return false;
+      if(monState.favOnly&&!v.fav)return false;
+      if(monState.kw&&(v.plate.indexOf(monState.kw)<0&&v.driver.indexOf(monState.kw)<0))return false;
+      return true;
+    });
+  }
+  function drawList(){
+    var list=visibleVehs();
+    $('#monList').innerHTML=list.length?list.map(function(v){
+      return '<div class="veh-row'+(monState.selected===v.id?' sel':'')+'" data-id="'+v.id+'"><input type="checkbox" data-chk="'+v.id+'" '+(monState.checked[v.id]?'checked':'')+' aria-label="勾选 '+v.plate+'"><span class="dot '+(v.status==='行驶'?'g':v.status==='停车'?'o':'gr')+'"></span><span class="plate">'+v.plate+'</span><span class="spd">'+(v.status==='离线'?'离线':v.speed+' km/h')+'</span></div>';
+    }).join(''):'<div class="empty">没有符合条件的车辆</div>';
+    $$('#monList .veh-row').forEach(function(r){r.onclick=function(e){
+      var id=+r.dataset.id;
+      if(e.target.dataset.chk){monState.checked[id]=e.target.checked;drawTable();return}
+      monState.selected=id;drawList();drawMarkers();drawInfo();drawTable();
+    }});
+  }
+  function drawMarkers(){
+    var layer=$('#markerLayer');if(!layer)return;
+    layer.innerHTML=vehicles.filter(function(v){return monState.checked[v.id]}).map(function(v){
+      var col=v.status==='行驶'?'#1d9e75':v.status==='停车'?'#e07f13':'#8ba0b5';
+      return '<button type="button" class="marker'+(monState.selected===v.id?' sel':'')+'" data-id="'+v.id+'" style="left:'+v.x+'%;top:'+v.y+'%" aria-label="'+v.plate+'"><span class="pin" style="background:'+col+'"><i></i></span><span class="tag">'+v.plate+' · '+(v.status==='离线'?'离线':v.speed+'km/h')+'</span></button>';
+    }).join('');
+    $$('#markerLayer .marker').forEach(function(m){m.onclick=function(){monState.selected=+m.dataset.id;drawList();drawMarkers();drawInfo();drawTable()}});
+  }
+  function drawInfo(){
+    var v=vehicles.filter(function(x){return x.id===monState.selected})[0];if(!v)return;
+    $('#mapInfo').innerHTML='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">'+v.plate+'</b><span class="chip '+(v.status==='行驶'?'green':v.status==='停车'?'orange':'gray')+'">'+v.status+'</span></div>'+
+    '<dl><dt>驾驶员</dt><dd>'+v.driver+'（'+v.phone+'）</dd><dt>速度</dt><dd>'+v.speed+' km/h · '+v.dir+'向</dd><dt>经纬度</dt><dd>'+v.lng.toFixed(4)+', '+v.lat.toFixed(4)+'</dd><dt>定位时间</dt><dd>'+v.lastTime+'</dd><dt>位置</dt><dd>'+esc(v.loc)+'</dd></dl>'+
+    '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn small primary" type="button" id="miTrack">查看轨迹</button><button class="btn small" type="button" id="miFav">'+(v.fav?'取消关注':'加入关注')+'</button></div></div>';
+    $('#miTrack').onclick=function(){goto('monitor','track')};
+    $('#miFav').onclick=function(){v.fav=!v.fav;drawInfo();toast(v.fav?'已加入我的关注':'已取消关注')};
+  }
+  function drawTable(){
+    var cols=MON_COLS.filter(function(c){return monState.cols[c[0]]});
+    var rows=vehicles.filter(function(v){return monState.checked[v.id]});
+    $('#monCount').textContent='已勾选 '+rows.length+' 辆';
+    $('#monTable').innerHTML='<thead><tr>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'</tr></thead><tbody>'+
+      (rows.length?rows.map(function(v){return '<tr class="'+(monState.selected===v.id?'sel':'')+'">'+cols.map(function(c){return '<td>'+monVeh(v,c[0])+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="'+cols.length+'"><div class="empty">请先在左侧勾选车辆</div></td></tr>')+'</tbody>';
+  }
+  treeHtml();drawList();drawMarkers();drawInfo();drawTable();
+  $('#monSearch').onclick=function(){monState.kw=$('#monKw').value.trim();drawList()};
+  $('#monKw').addEventListener('keydown',function(e){if(e.key==='Enter')$('#monSearch').click()});
+  $('#monFav').onchange=function(){monState.favOnly=this.checked;drawList()};
+  $('#monOnline').onchange=function(){monState.onlyOnline=this.checked;drawList()};
+  $$('#mapMode button').forEach(function(b){b.onclick=function(){
+    $$('#mapMode button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    $('#mapBox').classList.toggle('satellite',b.dataset.m==='satellite');}});
+  $$('#mapOpt button').forEach(function(b){b.onclick=function(){
+    var box=$('#mapBox');
+    if(b.dataset.m==='cluster'){box.classList.toggle('clustered');b.classList.toggle('on')}
+    if(b.dataset.m==='traffic'){box.classList.toggle('traffic');b.classList.toggle('on')}
+    if(b.dataset.m==='fs'){box.classList.toggle('fs');b.textContent=box.classList.contains('fs')?'退出全屏':'全屏'}
+  }});
+  $$('.cluster').forEach(function(c){c.onclick=function(){$('#mapBox').classList.remove('clustered');$$('#mapOpt button')[0].classList.remove('on');toast('已展开聚合点位')}});
+  $('#poiGo').onclick=function(){
+    var kw=$('#poiKw').value.trim();if(!kw)return toast('请输入 POI 关键词');
+    var hit=pois.filter(function(p){return p.name.indexOf(kw)>=0||p.type.indexOf(kw)>=0});
+    toast(hit.length?('找到 '+hit.length+' 个 POI：'+hit[0].name):'未找到匹配的 POI');
+  };
+  $('#areaBtn').onclick=function(){
+    var n=vehicles.filter(function(v){return monState.checked[v.id]&&v.status!=='离线'}).length;
+    toast('当前地图区域内在线车辆 '+n+' 辆');
+  };
+  $('#colBtn').onclick=function(){
+    var m=$('#colMenu');
+    if(m.style.display==='block'){m.style.display='none';return}
+    m.innerHTML=MON_COLS.map(function(c){return '<label class="checkline" style="display:flex"><input type="checkbox" data-col="'+c[0]+'" '+(monState.cols[c[0]]?'checked':'')+'> '+c[1]+'</label>'}).join('');
+    m.style.display='block';
+    $$('#colMenu input').forEach(function(i){i.onchange=function(){monState.cols[i.dataset.col]=i.checked;drawTable()}});
+  };
+  $('#monExport').onclick=function(){
+    var rows=vehicles.filter(function(v){return monState.checked[v.id]});
+    if(!rows.length)return toast('请先勾选车辆');
+    var head=MON_COLS.map(function(c){return c[1]});
+    downloadCSV('实时监控车辆状态.csv',[head].concat(rows.map(function(v){return MON_COLS.map(function(c){return c[0]==='lnglat'?v.lng+', '+v.lat:String(v[c[0]]).replace(/<[^>]+>/g,'')})})));
+    downloads.unshift({id:Date.now(),name:'实时监控车辆状态.csv',type:'监控导出',size:'12 KB',time:nowStr(),status:'已完成',prog:100});
+    toast('已导出 '+rows.length+' 辆车的状态数据');
+  };
+  clearInterval(window._monTimer);
+  window._monTimer=setInterval(function(){
+    if(curPage!=='monitor'||!document.getElementById('markerLayer')){clearInterval(window._monTimer);return}
+    vehicles.forEach(function(v){if(v.status==='行驶'){v.x=Math.min(94,Math.max(3,v.x+(Math.random()*2.4-0.7)));v.y=Math.min(88,Math.max(8,v.y+(Math.random()*1.6-0.8)));v.speed=Math.max(18,Math.min(96,v.speed+Math.round(Math.random()*8-4)));v.lastTime=nowStr()}});
+    drawMarkers();drawInfo();
+  },5000);
+};
+</script>
+<script>
+/* ================= 轨迹分析 ================= */
+function hashStr(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+RENDER.track=function(el){
+  var sel=vehicles[0];
+  el.innerHTML='<div class="page on">'+
+  '<div class="page-head"><div><h2>轨迹分析</h2><p>按车牌与起止时间查询历史轨迹、停车、超速与告警记录</p></div></div>'+
+  '<section class="card"><div class="filterbar" style="margin-bottom:0">'+
+    '<label class="field"><span>车牌号</span><select class="input" id="tkPlate">'+vehicles.map(function(v){return '<option>'+v.plate+'</option>'}).join('')+'</select></label>'+
+    '<label class="field"><span>开始时间</span><input class="input" type="datetime-local" id="tkStart" value="2026-12-08T06:00"></label>'+
+    '<label class="field"><span>结束时间</span><input class="input" type="datetime-local" id="tkEnd" value="2026-12-08T18:00"></label>'+
+    '<button class="btn primary" id="tkQuery" type="button">查询</button>'+
+    '<button class="btn" id="tkExport" type="button">导出轨迹</button></div></section>'+
+  '<div class="metric-row" id="tkMetrics"></div>'+
+  '<section class="card"><div class="tabs" id="tkTabs">'+
+    [['analysis','轨迹分析'],['replay','轨迹回放'],['parking','停车记录'],['speeding','超速记录'],['alarm','告警记录']].map(function(t,i){return '<button type="button" data-t="'+t[0]+'" class="'+(i===0?'on':'')+'">'+t[1]+'</button>'}).join('')+
+  '</div><div id="tkBody" style="padding-top:14px"></div></section></div>';
+
+  var cur='analysis',prog=0,playing=false,playTimer=null;
+  function metrics(){
+    var h=hashStr(sel.plate);
+    return {mileage:(142+h%180)+'.'+(h%9),drive:(6+h%5)+' 小时 '+((h%50)+10)+' 分',parkN:3+h%5,parkT:'1 小时 '+((h%40)+8)+' 分',max:62+h%30,avg:38+h%22,fuel:(46+h%38)+'.'+(h%9)};
+  }
+  function drawMetrics(){
+    var m=metrics();
+    $('#tkMetrics').innerHTML=[['总里程',m.mileage+' km'],['行驶时长',m.drive],['停车次数',m.parkN+' 次'],['停车时长',m.parkT],['最高 / 平均速度',m.max+' / '+m.avg+' km/h'],['估算油耗',m.fuel+' L']].map(function(x){return '<div class="metric"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('');
+  }
+  var PATH='M40,250 C150,210 190,120 300,140 C410,160 430,70 560,80 C650,88 700,50 770,40';
+  function trackSvg(withDot){
+    return '<div class="track-map"><svg viewBox="0 0 800 300" preserveAspectRatio="none"><rect width="800" height="300" fill="#dcebf7"/><g stroke="#fff" stroke-width="12" opacity=".8"><path d="M-10 90 C200 70 420 110 810 80"/><path d="M120 -10 C150 110 110 210 140 310"/><path d="M520 -10 C500 100 550 200 530 310"/></g><path d="'+PATH+'" stroke="#1668dc" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="40" cy="250" r="7" fill="#1d9e75" stroke="#fff" stroke-width="2.5"/><circle cx="770" cy="40" r="7" fill="#d64545" stroke="#fff" stroke-width="2.5"/><text x="52" y="272" font-size="12" fill="#1c2b3a">起点 · '+esc(sel.loc)+'</text><text x="640" y="30" font-size="12" fill="#1c2b3a">终点（当前位置）</text></svg>'+(withDot?'<div class="play-dot" id="playDot" style="left:5%;top:83%"></div>':'')+'</div>';
+  }
+  function rows(kind){
+    var h=hashStr(sel.plate),out=[],i;
+    if(kind==='parking'){for(i=0;i<4;i++)out.push(['2026-12-08 '+pad(7+i*2)+':'+pad((h+i*11)%50+5),AREAS[(sel.id+i)%AREAS.length][2]+'附近',(12+(h+i*7)%38)+' 分钟','停车熄火'])}
+    if(kind==='speeding'){for(i=0;i<3;i++)out.push(['2026-12-08 '+pad(9+i*3)+':'+pad((h+i*17)%55+2),'限速 80 km/h',(86+(h+i*5)%16)+' km/h',AREAS[(sel.id+i*2)%AREAS.length][0]+'路段'])}
+    if(kind==='alarm'){out=[['2026-12-08 09:12','超速告警','中等','已处理'],['2026-12-08 11:40','疲劳驾驶提醒','一般','已处理'],['2026-12-08 14:05','偏离线路提醒','提示','未处理']]}
+    return out;
+  }
+  function drawTab(){
+    var b=$('#tkBody');
+    if(cur==='analysis'){
+      b.innerHTML=trackSvg(false)+'<p class="hint" style="margin-top:10px">'+sel.plate+' · '+$('#tkStart').value.replace('T',' ')+' 至 '+$('#tkEnd').value.replace('T',' ')+' 的行驶轨迹，途经 '+sel.province+' 等区域，总里程 '+metrics().mileage+' km。</p>';
+    }else if(cur==='replay'){
+      b.innerHTML=trackSvg(true)+'<div class="play-ctrl"><button class="btn primary" id="playBtn" type="button">播放</button><input type="range" id="playRange" min="0" max="100" value="0"><span class="hint" id="playTime">06:00</span><span class="seg" id="playSpeed"><button data-s="1" class="on" type="button">1×</button><button data-s="2" type="button">2×</button><button data-s="4" type="button">4×</button></span></div>';
+      var range=$('#playRange'),dot=$('#playDot'),speed=1;
+      function setProg(p){
+        prog=p;range.value=p;
+        var x=5+p*0.9,y=83-p*0.62+Math.sin(p/9)*4;
+        dot.style.left=x+'%';dot.style.top=y+'%';
+        var mins=360+p*7.2;$('#playTime').textContent=pad(Math.floor(mins/60))+':'+pad(Math.floor(mins%60));
+      }
+      range.oninput=function(){setProg(+range.value)};
+      $$('#playSpeed button').forEach(function(x){x.onclick=function(){$$('#playSpeed button').forEach(function(y){y.classList.remove('on')});x.classList.add('on');speed=+x.dataset.s}});
+      $('#playBtn').onclick=function(){
+        playing=!playing;this.textContent=playing?'暂停':'播放';
+        clearInterval(playTimer);
+        if(playing){playTimer=setInterval(function(){var p=prog+speed*1.2;if(p>=100){p=100;playing=false;$('#playBtn').textContent='播放';clearInterval(playTimer)}setProg(p)},90)}
+      };
+    }else{
+      var heads={parking:['停车开始时间','停车位置','停车时长','停车状态'],speeding:['超速时间','限速','实际速度','路段'],alarm:['告警时间','告警类型','等级','处理状态']}[cur];
+      b.innerHTML='<div class="table-wrap"><table><thead><tr>'+heads.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+
+        rows(cur).map(function(r){return '<tr>'+r.map(function(c,i){return '<td>'+(cur==='alarm'&&i===2?'<span class="chip '+(c==='中等'?'orange':c==='一般'?'yellow':'blue')+'">'+c+'</span>':esc(c))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+    }
+  }
+  drawMetrics();drawTab();
+  $$('#tkTabs button').forEach(function(b){b.onclick=function(){$$('#tkTabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');cur=b.dataset.t;clearInterval(playTimer);playing=false;drawTab()}});
+  $('#tkQuery').onclick=function(){
+    sel=vehicles.filter(function(v){return v.plate===$('#tkPlate').value})[0]||vehicles[0];
+    drawMetrics();drawTab();toast('已查询 '+sel.plate+' 的轨迹数据');
+  };
+  $('#tkExport').onclick=function(){
+    downloadCSV(sel.plate+'_轨迹数据.csv',[['车牌号','总里程(km)','行驶时长','停车次数','最高速度(km/h)','平均速度(km/h)','油耗(L)'],[sel.plate,metrics().mileage,metrics().drive,metrics().parkN,metrics().max,metrics().avg,metrics().fuel]]);
+    toast('轨迹数据已导出');
+  };
+};
+
+/* ================= POI / 线路 / 围栏 / 站点（通用增删改） ================= */
+function crudPage(cfg){
+  return function(el){
+    var kw='';
+    el.innerHTML='<div class="page on"><div class="page-head"><div><h2>'+cfg.title+'</h2><p>'+cfg.desc+'</p></div>'+
+    '<button class="btn primary" id="crAdd" type="button">新增'+cfg.unit+'</button></div>'+
+    '<section class="card"><div class="filterbar"><span class="grow"><input class="input" id="crKw" placeholder="'+cfg.searchHint+'"></span>'+
+    '<label class="field"><span>状态</span><select class="input" id="crStatus"><option value="">全部</option><option>启用</option><option>停用</option><option>运营中</option></select></label>'+
+    '<button class="btn primary" id="crSearch" type="button">查询</button><button class="btn" id="crReset" type="button">重置</button></div>'+
+    '<div class="table-wrap"><table><thead><tr>'+cfg.cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'<th>操作</th></tr></thead><tbody id="crBody"></tbody></table></div>'+
+    '<div class="hint" style="margin-top:8px" id="crCount"></div></section></div>';
+    function draw(){
+      var st=$('#crStatus').value;
+      var list=cfg.data.filter(function(r){
+        if(st&&r.status!==st)return false;
+        if(kw&&cfg.cols.every(function(c){return String(r[c[0]]).indexOf(kw)<0}))return false;
+        return true;
+      });
+      $('#crBody').innerHTML=list.length?list.map(function(r){
+        return '<tr>'+cfg.cols.map(function(c){
+          var v=r[c[0]];
+          if(c[0]==='status')return '<td><span class="chip '+(v==='启用'||v==='运营中'?'green':'gray')+'">'+v+'</span></td>';
+          return '<td>'+esc(v)+'</td>';
+        }).join('')+'<td><button class="btn small" data-edit="'+r.id+'" type="button">编辑</button><button class="btn small danger" data-del="'+r.id+'" type="button">删除</button></td></tr>';
+      }).join(''):'<tr><td colspan="'+(cfg.cols.length+1)+'"><div class="empty">没有符合条件的数据</div></td></tr>';
+      $('#crCount').textContent='共 '+list.length+' 条';
+      $$('#crBody [data-edit]').forEach(function(b){b.onclick=function(){form(cfg.data.filter(function(r){return r.id===+b.dataset.edit})[0])}});
+      $$('#crBody [data-del]').forEach(function(b){b.onclick=function(){
+        var r=cfg.data.filter(function(x){return x.id===+b.dataset.del})[0];
+        openModal('删除确认','<p>确定要删除'+cfg.unit+'「<b>'+esc(r[cfg.cols[0][0]])+'</b>」吗？此操作仅影响当前页面演示数据。</p>',
+          [{label:'取消'},{label:'删除',primary:true}],function(){
+            cfg.data.splice(cfg.data.indexOf(r),1);draw();toast('已删除');
+          });
+      }});
+    }
+    function form(r){
+      var isNew=!r;r=r||{};cfg.cols.forEach(function(c){if(r[c[0]]==null)r[c[0]]=''});
+      openModal((isNew?'新增':'编辑')+cfg.unit,
+        '<div class="form-grid">'+cfg.fields.map(function(f){
+          if(f.type==='select')return '<label class="field"><span>'+f.label+'</span><select class="input" id="cf_'+f.key+'">'+f.options.map(function(o){return '<option '+(r[f.key]===o?'selected':'')+'>'+o+'</option>'}).join('')+'</select></label>';
+          return '<label class="field'+(f.full?' full':'')+'"><span>'+f.label+'</span><input class="input" id="cf_'+f.key+'" value="'+esc(r[f.key])+'" placeholder="'+(f.ph||'')+'"></label>';
+        }).join('')+'</div>',
+        [{label:'取消'},{label:'保存',primary:true}],function(){
+          cfg.fields.forEach(function(f){r[f.key]=$('#cf_'+f.key).value.trim()});
+          if(!r[cfg.cols[0][0]]){toast('请填写'+cfg.fields[0].label);return false}
+          if(isNew){r.id=Date.now();cfg.data.unshift(r);toast('新增成功')}else toast('保存成功');
+          draw();
+        });
+    }
+    $('#crAdd').onclick=function(){form(null)};
+    $('#crSearch').onclick=function(){kw=$('#crKw').value.trim();draw()};
+    $('#crReset').onclick=function(){$('#crKw').value='';$('#crStatus').value='';kw='';draw()};
+    draw();
+  };
+}
+RENDER.poi=crudPage({title:'POI管理',unit:'POI',desc:'维护仓库、物流园、服务区等兴趣点，供监控与轨迹查询调用',searchHint:'搜索名称 / 类型 / 地址',
+  data:pois,cols:[['name','名称'],['type','类型'],['addr','地址'],['lng','经度'],['lat','纬度'],['contact','联系人'],['phone','电话'],['remark','备注']],
+  fields:[{key:'name',label:'名称'},{key:'type',label:'类型',type:'select',options:['仓库','物流园','货运市场','服务区','加油站','停车场']},{key:'addr',label:'地址',full:true},{key:'lng',label:'经度'},{key:'lat',label:'纬度'},{key:'contact',label:'联系人'},{key:'phone',label:'电话'},{key:'remark',label:'备注',full:true}]});
+RENDER.line=crudPage({title:'线路管理',unit:'线路',desc:'维护运营线路与途经站点，车辆偏离线路时触发提醒',searchHint:'搜索线路名称 / 起点 / 终点',
+  data:lines,cols:[['name','线路名称'],['start','起点'],['end','终点'],['len','里程(km)'],['stops','途经站点'],['status','状态'],['remark','备注']],
+  fields:[{key:'name',label:'线路名称',full:true},{key:'start',label:'起点'},{key:'end',label:'终点'},{key:'len',label:'里程(km)'},{key:'stops',label:'途经站点数'},{key:'status',label:'状态',type:'select',options:['启用','停用']},{key:'remark',label:'备注',full:true}]});
+RENDER.fence=crudPage({title:'围栏管理',unit:'围栏',desc:'设置电子围栏与进出告警规则，用于区域管控与禁行提醒',searchHint:'搜索围栏名称 / 区域',
+  data:fences,cols:[['name','围栏名称'],['shape','形状'],['area','覆盖区域'],['radius','半径'],['rule','告警规则'],['count','绑定车辆'],['status','状态']],
+  fields:[{key:'name',label:'围栏名称',full:true},{key:'shape',label:'形状',type:'select',options:['多边形','圆形','矩形']},{key:'area',label:'覆盖区域'},{key:'radius',label:'半径'},{key:'rule',label:'告警规则',type:'select',options:['进出告警','进入告警','离开告警']},{key:'count',label:'绑定车辆数'},{key:'status',label:'状态',type:'select',options:['启用','停用']}]});
+RENDER.station=crudPage({title:'站点管理',unit:'站点',desc:'维护各分站点信息与负责人，车辆按站点归集管理',searchHint:'搜索站点名称 / 地址 / 负责人',
+  data:stations,cols:[['name','站点名称'],['addr','地址'],['manager','负责人'],['phone','电话'],['vehs','车辆数'],['status','状态']],
+  fields:[{key:'name',label:'站点名称'},{key:'manager',label:'负责人'},{key:'addr',label:'地址',full:true},{key:'phone',label:'电话'},{key:'vehs',label:'车辆数'},{key:'status',label:'状态',type:'select',options:['运营中','停用']}]});
+
+/* ================= 行驶记录仪查询 ================= */
+RENDER.recorder=function(el){
+  el.innerHTML='<div class="page on"><div class="page-head"><div><h2>行驶记录仪查询</h2><p>按车牌与时间段查询记录仪上报的速度与开关量信号</p></div></div>'+
+  '<section class="card"><div class="filterbar" style="margin-bottom:0">'+
+  '<label class="field"><span>车牌号</span><select class="input" id="rcPlate">'+vehicles.map(function(v){return '<option>'+v.plate+'</option>'}).join('')+'</select></label>'+
+  '<label class="field"><span>开始时间</span><input class="input" type="datetime-local" id="rcStart" value="2026-12-08T08:00"></label>'+
+  '<label class="field"><span>结束时间</span><input class="input" type="datetime-local" id="rcEnd" value="2026-12-08T12:00"></label>'+
+  '<button class="btn primary" id="rcQuery" type="button">查询</button>'+
+  '<button class="btn" id="rcExport" type="button">导出</button></div></section>'+
+  '<section class="card"><div class="table-wrap"><table><thead><tr><th>上报时间</th><th>车牌号</th><th>记录仪速度(km/h)</th><th>制动信号</th><th>点火信号</th><th>左转向</th><th>右转向</th><th>远光灯</th><th>近光灯</th></tr></thead><tbody id="rcBody"></tbody></table></div>'+
+  '<div class="pager" id="rcPager"></div></section></div>';
+  var plate=vehicles[0].plate,page=1,PS=10,all=[];
+  function gen(){
+    var h=hashStr(plate);all=[];
+    for(var i=0;i<46;i++){
+      var t=new Date(2026,11,8,8,0,0);t.setMinutes(t.getMinutes()+i*5+(h%3));
+      all.push({time:'2026-12-08 '+pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad((h+i*7)%60),
+        spd:(h+i*13)%88,brake:(i+h)%7===0?'制动':'—',ign:'点火',
+        left:(i+h)%9===0?'开':'关',right:(i+h)%11===0?'开':'关',
+        far:(i+h)%13===0?'开':'关',near:(i+h)%2===0?'开':'关'});
+    }
+  }
+  function sig(v,on){return v===on?'<span class="chip orange">'+v+'</span>':(v==='—'?'—':'<span class="chip gray">'+v+'</span>')}
+  function draw(){
+    var pages=Math.max(1,Math.ceil(all.length/PS));if(page>pages)page=pages;
+    var part=all.slice((page-1)*PS,page*PS);
+    $('#rcBody').innerHTML=part.map(function(r){
+      return '<tr><td>'+r.time+'</td><td>'+plate+'</td><td>'+r.spd+'</td><td>'+sig(r.brake,'制动')+'</td><td><span class="chip green">'+r.ign+'</span></td><td>'+sig(r.left,'开')+'</td><td>'+sig(r.right,'开')+'</td><td>'+sig(r.far,'开')+'</td><td>'+sig(r.near,'开')+'</td></tr>';
+    }).join('');
+    var pg=$('#rcPager');pg.innerHTML='<span>共 '+all.length+' 条，第 '+page+' / '+pages+' 页</span>';
+    [['上一页',page>1,function(){page--}],['下一页',page<pages,function(){page++}]].forEach(function(cfg){
+      var b=document.createElement('button');b.className='btn small';b.textContent=cfg[0];b.disabled=!cfg[1];
+      b.onclick=function(){cfg[2]();draw()};pg.appendChild(b);
+    });
+  }
+  gen();draw();
+  $('#rcQuery').onclick=function(){plate=$('#rcPlate').value;page=1;gen();draw();toast('已查询 '+plate+' 的记录仪数据')};
+  $('#rcExport').onclick=function(){
+    downloadCSV(plate+'_行驶记录仪.csv',[['上报时间','车牌号','记录仪速度(km/h)','制动信号','点火信号','左转向','右转向','远光灯','近光灯']].concat(all.map(function(r){return [r.time,plate,r.spd,r.brake,r.ign,r.left,r.right,r.far,r.near]})));
+    toast('记录仪数据已导出');
+  };
+};
+
+/* ================= 终端指令管理 ================= */
+RENDER.command=function(el){
+  el.innerHTML='<div class="page on"><div class="page-head"><div><h2>终端指令管理</h2><p>向车载终端下发 / 查询 GNSS 参数，跟踪反馈状态</p></div>'+
+  '<span class="chip '+(unfeedback?'orange':'green')+'" id="cmdUnfb">未反馈指令 '+unfeedback+' 条</span></div>'+
+  '<div class="two-col"><section class="card"><div class="card-head"><h3>GNSS 参数设置</h3></div>'+
+  '<div class="form-grid">'+
+  '<label class="field full"><span>选择车辆</span><select class="input" id="cmdPlate">'+vehicles.map(function(v){return '<option>'+v.plate+'</option>'}).join('')+'</select></label>'+
+  '<label class="field full"><span>定位模式（可多选）</span><span>'+
+    ['GPS','北斗','GLONASS','Galileo'].map(function(m,i){return '<label class="checkline"><input type="checkbox" class="cmdMode" value="'+m+'" '+(i<2?'checked':'')+'> '+m+'</label>'}).join('')+'</span></label>'+
+  '<label class="field"><span>波特率</span><select class="input" id="cmdBaud"><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>'+
+  '<label class="field"><span>输出频率</span><select class="input" id="cmdOut"><option>1 Hz</option><option selected>5 Hz</option><option>10 Hz</option></select></label>'+
+  '<label class="field"><span>采集频率</span><select class="input" id="cmdCollect"><option>5 秒</option><option>10 秒</option><option selected>15 秒</option><option>30 秒</option><option>60 秒</option></select></label>'+
+  '<label class="field"><span>上传方式</span><select class="input" id="cmdUpload"><option>按时间上传</option><option>按距离上传</option><option>按时间+距离上传</option></select></label>'+
+  '</div><div class="toolbar" style="margin-top:14px"><button class="btn primary" id="cmdSend" type="button">下发参数</button><button class="btn" id="cmdQuery" type="button">查询参数</button></div>'+
+  '<div id="cmdResult" style="margin-top:12px"></div></section>'+
+  '<section class="card"><div class="card-head"><h3>指令记录</h3><span class="seg" id="cmdSeg"><button class="on" data-f="" type="button">全部</button><button data-f="已反馈" type="button">已反馈</button><button data-f="未反馈" type="button">未反馈</button></span></div>'+
+  '<div class="table-wrap"><table style="min-width:420px"><thead><tr><th>车牌号</th><th>类型</th><th>内容</th><th>时间</th><th>状态</th></tr></thead><tbody id="cmdBody"></tbody></table></div></section></div></div>';
+  var filter='';
+  function draw(){
+    var list=cmdRecords.filter(function(r){return !filter||r.state===filter});
+    $('#cmdBody').innerHTML=list.length?list.map(function(r){
+      return '<tr><td>'+r.plate+'</td><td>'+r.type+'</td><td style="white-space:normal;min-width:170px">'+esc(r.content)+'</td><td>'+r.time+'</td><td><span class="chip '+(r.state==='已反馈'?'green':'orange')+'">'+r.state+'</span></td></tr>';
+    }).join(''):'<tr><td colspan="5"><div class="empty">暂无记录</div></td></tr>';
+    var u=$('#cmdUnfb');u.textContent='未反馈指令 '+unfeedback+' 条';u.className='chip '+(unfeedback?'orange':'green');
+  }
+  draw();
+  $$('#cmdSeg button').forEach(function(b){b.onclick=function(){$$('#cmdSeg button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');filter=b.dataset.f;draw()}});
+  function modes(){return $$('.cmdMode').filter(function(c){return c.checked}).map(function(c){return c.value})}
+  $('#cmdSend').onclick=function(){
+    var m=modes();if(!m.length)return toast('请至少选择一种定位模式');
+    var plate=$('#cmdPlate').value;
+    var content='定位模式：'+m.join('+')+'；波特率 '+$('#cmdBaud').value+'；输出频率 '+$('#cmdOut').value+'；采集频率 '+$('#cmdCollect').value+'；'+$('#cmdUpload').value;
+    cmdRecords.unshift({id:Date.now(),plate:plate,type:'参数下发',content:content,time:nowStr(),state:'未反馈'});
+    unfeedback++;renderStatus();draw();
+    $('#cmdResult').innerHTML='<div class="remind"><span class="dot o"></span><span class="grow">指令已下发至 <b>'+plate+'</b>，等待终端反馈…</span><span class="chip orange">未反馈</span></div>';
+    toast('参数下发成功，等待终端反馈');
+    setTimeout(function(){
+      var rec=cmdRecords[0];if(rec&&rec.state==='未反馈'){rec.state='已反馈';unfeedback=Math.max(0,unfeedback-1);renderStatus();if(curPage==='command')draw();
+        var rs=$('#cmdResult');if(rs)rs.innerHTML='<div class="remind"><span class="dot g"></span><span class="grow"><b>'+plate+'</b> 终端已反馈，参数生效。</span><span class="chip green">已反馈</span></div>';}
+    },6000);
+  };
+  $('#cmdQuery').onclick=function(){
+    var plate=$('#cmdPlate').value;
+    cmdRecords.unshift({id:Date.now(),plate:plate,type:'参数查询',content:'查询 GNSS 参数',time:nowStr(),state:'已反馈'});
+    draw();
+    $('#cmdResult').innerHTML='<div class="remind"><span class="dot g"></span><span class="grow"><b>'+plate+'</b> 当前参数：定位模式 GPS+北斗；波特率 9600；输出频率 5 Hz；采集频率 15 秒；按时间上传。</span><span class="chip green">已反馈</span></div>';
+  };
+};
+</script>
+<script>
+/* ================= 车辆信息管理 ================= */
+var VEH_COLS=[['plate','车牌号'],['color','车牌颜色'],['org','所属组织'],['type','车辆类型'],['brand','品牌型号'],['driver','驾驶员'],['phone','联系电话'],['terminal','终端号'],['sim','SIM卡号'],['vin','车架号'],['engine','发动机号'],['operate','运营状态'],['regStatus','注册状态'],['installStatus','安装状态'],['regDate','注册日期'],['installDate','安装日期'],['netExpire','入网到期'],['annual','年检到期'],['insurance','保险到期'],['license','行驶证到期'],['driverLic','驾驶证到期'],['qual','从业资格证到期'],['status','当前状态']];
+var vehSel={};
+RENDER.vehicles=function(el){
+  el.innerHTML='<div class="page on"><div class="page-head"><div><h2>车辆信息管理</h2><p>车辆档案共 '+VEH_COLS.length+' 个字段，支持新增、编辑、过户、批量修改与导入导出</p></div></div>'+
+  '<section class="card"><div class="filterbar">'+
+    '<label class="field"><span>所属组织</span><select class="input" id="vfOrg"><option value="">全部组织</option>'+ORGS.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></label>'+
+    '<label class="field"><span>车牌号</span><input class="input" id="vfPlate" placeholder="输入车牌号"></label>'+
+    '<label class="field"><span>车牌颜色</span><select class="input" id="vfColor"><option value="">全部</option>'+COLORS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></label>'+
+    '<label class="field"><span>终端号</span><input class="input" id="vfTerm" placeholder="输入终端号"></label>'+
+    '<label class="field"><span>SIM卡号</span><input class="input" id="vfSim" placeholder="输入SIM卡号"></label>'+
+    '<label class="field"><span>车辆类型</span><select class="input" id="vfType"><option value="">全部</option>'+VTYPES.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></label>'+
+    '<label class="field"><span>运营状态</span><select class="input" id="vfOp"><option value="">全部</option><option>营运</option><option>停运</option></select></label>'+
+    '<label class="field"><span>注册状态</span><select class="input" id="vfReg"><option value="">全部</option><option>已注册</option><option>未注册</option></select></label>'+
+    '<label class="field"><span>安装状态</span><select class="input" id="vfInst"><option value="">全部</option><option>已安装</option><option>未安装</option></select></label>'+
+    '<label class="field"><span>入网到期（起）</span><input class="input" type="date" id="vfNetFrom"></label>'+
+    '<label class="field"><span>入网到期（止）</span><input class="input" type="date" id="vfNetTo"></label>'+
+    '<button class="btn primary" id="vfSearch" type="button">查询</button><button class="btn" id="vfReset" type="button">重置</button></div>'+
+  '<div class="toolbar" style="margin-bottom:12px">'+
+    '<button class="btn primary" id="vtAdd" type="button">新增</button>'+
+    '<button class="btn" id="vtQuick" type="button">快速注册</button>'+
+    '<button class="btn" id="vtBatch" type="button">批量修改</button>'+
+    '<button class="btn" id="vtTransfer" type="button">过户</button>'+
+    '<button class="btn danger" id="vtDel" type="button">删除</button>'+
+    '<button class="btn" id="vtImport" type="button">导入</button>'+
+    '<button class="btn" id="vtExport" type="button">导出</button>'+
+    '<button class="btn" id="vtReport" type="button">上报</button>'+
+    '<span class="hint" id="vtSelInfo"></span></div>'+
+  '<div class="table-wrap" style="max-height:520px;overflow:auto"><table id="vehTable"></table></div>'+
+  '<div class="hint" style="margin-top:8px" id="vehCount"></div></section></div>';
+
+  var F={};
+  function draw(){
+    var list=vehicles.filter(function(v){
+      if(F.org&&v.org!==F.org)return false;
+      if(F.plate&&v.plate.indexOf(F.plate)<0)return false;
+      if(F.color&&v.color!==F.color)return false;
+      if(F.term&&v.terminal.indexOf(F.term)<0)return false;
+      if(F.sim&&v.sim.indexOf(F.sim)<0)return false;
+      if(F.type&&v.type!==F.type)return false;
+      if(F.op&&v.operate!==F.op)return false;
+      if(F.reg&&v.regStatus!==F.reg)return false;
+      if(F.inst&&v.installStatus!==F.inst)return false;
+      if(F.from&&v.netExpire<F.from)return false;
+      if(F.to&&v.netExpire>F.to)return false;
+      return true;
+    });
+    $('#vehTable').innerHTML='<thead><tr><th><input type="checkbox" id="vehAll" aria-label="全选"></th>'+VEH_COLS.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'<th>操作</th></tr></thead><tbody>'+
+      (list.length?list.map(function(v){
+        return '<tr><td><input type="checkbox" data-sel="'+v.id+'" '+(vehSel[v.id]?'checked':'')+' aria-label="选择 '+v.plate+'"></td>'+
+        VEH_COLS.map(function(c){return '<td>'+(c[0]==='status'?'<span class="chip '+(v.status==='行驶'?'green':v.status==='停车'?'orange':'gray')+'">'+v.status+'</span>':esc(v[c[0]]))+'</td>'}).join('')+
+        '<td><button class="btn small" data-edit="'+v.id+'" type="button">编辑</button></td></tr>';
+      }).join(''):'<tr><td colspan="'+(VEH_COLS.length+2)+'"><div class="empty">没有符合条件的车辆</div></td></tr>')+'</tbody>';
+    $('#vehCount').textContent='共 '+list.length+' 辆车';
+    var n=Object.keys(vehSel).filter(function(k){return vehSel[k]}).length;
+    $('#vtSelInfo').textContent=n?('已选择 '+n+' 辆'):'';
+    var all=$('#vehAll');if(all)all.onchange=function(){list.forEach(function(v){vehSel[v.id]=all.checked});draw()};
+    $$('#vehTable [data-sel]').forEach(function(c){c.onchange=function(){vehSel[c.dataset.sel]=c.checked;draw()}});
+    $$('#vehTable [data-edit]').forEach(function(b){b.onclick=function(){vehForm(vehicles.filter(function(v){return v.id===+b.dataset.edit})[0])}});
+  }
+  function selectedList(){return vehicles.filter(function(v){return vehSel[v.id]})}
+  function vehForm(v){
+    var isNew=!v;v=v||{plate:'',color:'蓝色',org:ORGS[0],type:VTYPES[0],brand:'',driver:'',phone:'',terminal:'',sim:'',vin:'',engine:'',operate:'营运',regStatus:'已注册',installStatus:'已安装',regDate:TODAY,installDate:TODAY,netExpire:dstr(365),annual:dstr(300),insurance:dstr(300),license:dstr(300),driverLic:dstr(300),qual:dstr(300),status:'停车',speed:0,dir:'北',lng:116.404,lat:39.915,mileage:0,loc:'北京市 · 待定位',province:'北京市',fav:false,x:50,y:50,locState:'未定位',alarm:'正常',lastTime:nowStr()};
+    var fields=[['plate','车牌号'],['color','车牌颜色','select',COLORS],['org','所属组织','select',ORGS],['type','车辆类型','select',VTYPES],['brand','品牌型号'],['driver','驾驶员'],['phone','联系电话'],['terminal','终端号'],['sim','SIM卡号'],['vin','车架号'],['engine','发动机号'],['operate','运营状态','select',['营运','停运']],['netExpire','入网到期','date'],['annual','年检到期','date'],['insurance','保险到期','date'],['license','行驶证到期','date']];
+    openModal(isNew?'新增车辆':'编辑车辆档案',
+      '<div class="form-grid">'+fields.map(function(f){
+        if(f[2]==='select')return '<label class="field"><span>'+f[1]+'</span><select class="input" id="vf_'+f[0]+'">'+f[3].map(function(o){return '<option '+(v[f[0]]===o?'selected':'')+'>'+o+'</option>'}).join('')+'</select></label>';
+        return '<label class="field"><span>'+f[1]+'</span><input class="input" '+(f[2]==='date'?'type="date"':'')+' id="vf_'+f[0]+'" value="'+esc(v[f[0]])+'"></label>';
+      }).join('')+'</div>',
+      [{label:'取消'},{label:'保存',primary:true}],function(){
+        fields.forEach(function(f){v[f[0]]=$('#vf_'+f[0]).value.trim()});
+        if(!v.plate){toast('请填写车牌号');return false}
+        if(isNew){v.id=Date.now();vehicles.unshift(v);toast('车辆新增成功')}else toast('档案保存成功');
+        renderStatus();draw();
+      });
+  }
+  $('#vfSearch').onclick=function(){
+    F={org:$('#vfOrg').value,plate:$('#vfPlate').value.trim(),color:$('#vfColor').value,term:$('#vfTerm').value.trim(),sim:$('#vfSim').value.trim(),type:$('#vfType').value,op:$('#vfOp').value,reg:$('#vfReg').value,inst:$('#vfInst').value,from:$('#vfNetFrom').value,to:$('#vfNetTo').value};
+    draw();
+  };
+  $('#vfReset').onclick=function(){F={};['vfOrg','vfPlate','vfColor','vfTerm','vfSim','vfType','vfOp','vfReg','vfInst','vfNetFrom','vfNetTo'].forEach(function(id){$('#'+id).value=''});draw()};
+  $('#vtAdd').onclick=function(){vehForm(null)};
+  $('#vtQuick').onclick=function(){
+    openModal('快速注册','<div class="form-grid"><label class="field"><span>车牌号</span><input class="input" id="qPlate" placeholder="如 京A·D0001"></label><label class="field"><span>终端号</span><input class="input" id="qTerm" placeholder="终端设备编号"></label><label class="field"><span>所属组织</span><select class="input" id="qOrg">'+ORGS.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></label><label class="field"><span>驾驶员</span><input class="input" id="qDriver"></label></div>',
+      [{label:'取消'},{label:'注册',primary:true}],function(){
+        var p=$('#qPlate').value.trim();if(!p){toast('请填写车牌号');return false}
+        vehicles.unshift({id:Date.now(),plate:p,color:'蓝色',org:$('#qOrg').value,type:VTYPES[0],brand:'—',driver:$('#qDriver').value.trim()||'—',phone:'—',terminal:$('#qTerm').value.trim()||'—',sim:'—',vin:'—',engine:'—',operate:'营运',regStatus:'已注册',installStatus:'已安装',regDate:TODAY,installDate:TODAY,netExpire:dstr(365),annual:dstr(300),insurance:dstr(300),license:dstr(300),driverLic:dstr(300),qual:dstr(300),status:'停车',speed:0,dir:'北',lng:116.404,lat:39.915,mileage:0,loc:'北京市 · 待定位',province:'北京市',fav:false,x:50,y:50,locState:'未定位',alarm:'正常',lastTime:nowStr()});
+        renderStatus();draw();toast('车辆 '+p+' 快速注册成功');
+      });
+  };
+  $('#vtBatch').onclick=function(){
+    var sel=selectedList();if(!sel.length)return toast('请先勾选要修改的车辆');
+    openModal('批量修改','<p class="hint" style="margin-top:0">将对已选 '+sel.length+' 辆车统一修改：</p><div class="form-grid"><label class="field"><span>所属组织</span><select class="input" id="bOrg"><option value="">不修改</option>'+ORGS.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></label><label class="field"><span>运营状态</span><select class="input" id="bOp"><option value="">不修改</option><option>营运</option><option>停运</option></select></label></div>',
+      [{label:'取消'},{label:'保存',primary:true}],function(){
+        sel.forEach(function(v){if($('#bOrg').value)v.org=$('#bOrg').value;if($('#bOp').value)v.operate=$('#bOp').value});
+        draw();toast('已批量修改 '+sel.length+' 辆车');
+      });
+  };
+  $('#vtTransfer').onclick=function(){
+    var sel=selectedList();if(!sel.length)return toast('请先勾选要过户的车辆');
+    openModal('车辆过户','<p class="hint" style="margin-top:0">将已选 '+sel.length+' 辆车过户到：</p><label class="field"><span>目标组织</span><select class="input" id="tOrg">'+ORGS.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></label>',
+      [{label:'取消'},{label:'确认过户',primary:true}],function(){
+        sel.forEach(function(v){v.org=$('#tOrg').value});draw();toast('过户完成');
+      });
+  };
+  $('#vtDel').onclick=function(){
+    var sel=selectedList();if(!sel.length)return toast('请先勾选要删除的车辆');
+    openModal('删除确认','<p>确定要删除已选的 <b>'+sel.length+'</b> 辆车档案吗？此操作仅影响当前页面演示数据。</p>',
+      [{label:'取消'},{label:'删除',primary:true}],function(){
+        vehicles=vehicles.filter(function(v){return !vehSel[v.id]});vehSel={};renderStatus();draw();toast('已删除 '+sel.length+' 辆车');
+      });
+  };
+  $('#vtImport').onclick=function(){
+    openModal('导入车辆','<p>选择车辆档案文件（Excel / CSV）导入。本演示环境不读取真实文件，点击「模拟导入」将新增 1 辆示例车辆。</p>',
+      [{label:'取消'},{label:'模拟导入',primary:true}],function(){
+        vehicles.unshift({id:Date.now(),plate:'京A·D'+(1000+Math.floor(Math.random()*9000)),color:'蓝色',org:ORGS[0],type:VTYPES[0],brand:'东风天龙',driver:'新驾驶员',phone:'13800000000',terminal:'TD'+Math.floor(Math.random()*90000+10000),sim:'8986000000000',vin:'—',engine:'—',operate:'营运',regStatus:'已注册',installStatus:'已安装',regDate:TODAY,installDate:TODAY,netExpire:dstr(365),annual:dstr(300),insurance:dstr(300),license:dstr(300),driverLic:dstr(300),qual:dstr(300),status:'停车',speed:0,dir:'北',lng:116.404,lat:39.915,mileage:0,loc:'北京市 · 待定位',province:'北京市',fav:false,x:50,y:50,locState:'未定位',alarm:'正常',lastTime:nowStr()});
+        renderStatus();draw();toast('模拟导入成功，新增 1 辆车');
+      });
+  };
+  $('#vtExport').onclick=function(){
+    downloadCSV('车辆信息管理导出.csv',[VEH_COLS.map(function(c){return c[1]})].concat(vehicles.map(function(v){return VEH_COLS.map(function(c){return v[c[0]]})})));
+    downloads.unshift({id:Date.now(),name:'车辆信息管理导出.csv',type:'车辆导出',size:'18 KB',time:nowStr(),status:'已完成',prog:100});
+    toast('已导出全部 '+vehicles.length+' 辆车档案');
+  };
+  $('#vtReport').onclick=function(){
+    var sel=selectedList();
+    toast(sel.length?('已上报 '+sel.length+' 辆车的档案信息'):'已上报全部车辆档案信息');
+  };
+  draw();
+};
+
+/* ================= 报表管理 ================= */
+var REPORTS=[
+  {key:'parkDetail',name:'停车明细报表',desc:'逐条停车起止时间、时长与位置'},
+  {key:'parkSum',name:'停车汇总报表',desc:'按车辆汇总停车次数与总时长'},
+  {key:'driveDetail',name:'行驶明细报表',desc:'逐段行驶里程、时长与速度'},
+  {key:'alarmSum',name:'告警汇总报表',desc:'按类型与等级汇总告警次数'},
+  {key:'dayMileage',name:'车辆日里程报表',desc:'每车每日行驶里程与时长'},
+  {key:'mileageSum',name:'车辆里程汇总报表',desc:'区间内车辆总里程排行'}
+];
+RENDER.reports=function(el){
+  var cur=REPORTS[0];
+  el.innerHTML='<div class="page on"><div class="page-head"><div><h2>报表管理</h2><p>选择报表后设置统计条件，预览结果并导出到下载中心</p></div></div>'+
+  '<div class="report-grid">'+REPORTS.map(function(r,i){
+    return '<button class="card report-card'+(i===0?' on':'')+'" data-r="'+r.key+'" type="button"><span class="ic">'+ICON.report+'</span><span><b>'+r.name+'</b><span>'+r.desc+'</span></span></button>';
+  }).join('')+'</div>'+
+  '<section class="card"><div class="card-head"><h3 id="rpTitle">'+cur.name+'</h3></div>'+
+  '<div class="filterbar">'+
+    '<label class="field"><span>统计方式</span><select class="input" id="rpBy"><option>按组织统计</option><option>按车辆统计</option></select></label>'+
+    '<label class="field"><span>组织 / 企业</span><select class="input" id="rpOrg"><option value="">全部</option>'+ORGS.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></label>'+
+    '<label class="field"><span>车辆</span><select class="input" id="rpVeh"><option value="">全部车辆</option>'+vehicles.map(function(v){return '<option>'+v.plate+'</option>'}).join('')+'</select></label>'+
+    '<label class="field"><span>省</span><select class="input" id="rpProv"><option value="">全部</option>'+['北京市','天津市','上海市','江苏省','浙江省','广东省','四川省','山东省','河南省','河北省'].map(function(p){return '<option>'+p+'</option>'}).join('')+'</select></label>'+
+    '<label class="field"><span>市</span><input class="input" id="rpCity" placeholder="输入城市"></label>'+
+    '<label class="field"><span>县 / 区</span><input class="input" id="rpCounty" placeholder="输入区县"></label>'+
+    '<label class="field"><span>开始日期</span><input class="input" type="date" id="rpFrom" value="2026-12-01"></label>'+
+    '<label class="field"><span>结束日期</span><input class="input" type="date" id="rpTo" value="2026-12-08"></label>'+
+    '<button class="btn primary" id="rpQuery" type="button">统计</button>'+
+    '<button class="btn" id="rpExport" type="button">导出报表</button></div>'+
+  '<div class="table-wrap"><table id="rpTable"></table></div></section></div>';
+  function preview(){
+    var org=$('#rpOrg').value,veh=$('#rpVeh').value,prov=$('#rpProv').value;
+    var list=vehicles.filter(function(v){
+      if(org&&v.org!==org)return false;if(veh&&v.plate!==veh)return false;if(prov&&v.province!==prov)return false;return true;
+    }).slice(0,10);
+    var head,cell;
+    if(cur.key==='parkDetail'||cur.key==='parkSum'){head=['车牌号','组织','停车次数','停车总时长','最长单次停车'];cell=function(v){var h=hashStr(v.plate);return [v.plate,v.org,(3+h%6)+' 次',(2+h%5)+' 小时 '+((h%50)+5)+' 分',(28+h%60)+' 分钟']}}
+    else if(cur.key==='alarmSum'){head=['车牌号','组织','超速','疲劳驾驶','偏离线路','合计'];cell=function(v){var h=hashStr(v.plate);var a=h%4,b=h%3,c=h%2;return [v.plate,v.org,a,b,c,a+b+c]}}
+    else{head=['车牌号','组织','总里程(km)','行驶时长','平均速度(km/h)','油耗(L)'];cell=function(v){var h=hashStr(v.plate);return [v.plate,v.org,(860+h%640),(96+h%40)+' 小时',(42+h%18),(310+h%180)]}}
+    $('#rpTitle').textContent=cur.name;
+    $('#rpTable').innerHTML='<thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+
+      (list.length?list.map(function(v){return '<tr>'+cell(v).map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="'+head.length+'"><div class="empty">没有符合条件的数据</div></td></tr>')+'</tbody>';
+    return list;
+  }
+  var lastList=preview();
+  $$('.report-card').forEach(function(c){c.onclick=function(){
+    $$('.report-card').forEach(function(x){x.classList.remove('on')});c.classList.add('on');
+    cur=REPORTS.filter(function(r){return r.key===c.dataset.r})[0];lastList=preview();
+  }});
+  $('#rpQuery').onclick=function(){lastList=preview();toast('统计完成，共 '+lastList.length+' 条')};
+  $('#rpExport').onclick=function(){
+    var name=cur.name+'_'+$('#rpFrom').value.replace(/-/g,'')+'-'+$('#rpTo').value.replace(/-/g,'')+'.xlsx';
+    downloads.unshift({id:Date.now(),name:name,type:'报表导出',size:'—',time:nowStr(),status:'生成中',prog:35});
+    toast('导出任务已创建，可到「下载中心」查看进度');
+  };
+};
+
+/* ================= 下载中心 ================= */
+RENDER.downloads=function(el){
+  el.innerHTML='<div class="page on"><div class="page-head"><div><h2>下载中心</h2><p>报表与档案的导出任务在这里生成和下载</p></div>'+
+  '<button class="btn" id="dlRefresh" type="button">刷新状态</button></div>'+
+  '<section class="card"><div class="table-wrap"><table><thead><tr><th>文件名</th><th>类型</th><th>大小</th><th>创建时间</th><th>状态</th><th>进度</th><th>操作</th></tr></thead><tbody id="dlBody"></tbody></table></div></section></div>';
+  function draw(){
+    $('#dlBody').innerHTML=downloads.length?downloads.map(function(d){
+      return '<tr><td>'+esc(d.name)+'</td><td>'+d.type+'</td><td>'+d.size+'</td><td>'+d.time+'</td>'+
+      '<td><span class="chip '+(d.status==='已完成'?'green':'orange')+'">'+d.status+'</span></td>'+
+      '<td><span class="progress"><i style="width:'+d.prog+'%"></i></span></td>'+
+      '<td>'+(d.status==='已完成'?'<button class="btn small primary" data-dl="'+d.id+'" type="button">下载</button>':'<span class="hint">生成中…</span>')+' <button class="btn small danger" data-del="'+d.id+'" type="button">删除</button></td></tr>';
+    }).join(''):'<tr><td colspan="7"><div class="empty">暂无导出任务</div></td></tr>';
+    $$('#dlBody [data-dl]').forEach(function(b){b.onclick=function(){
+      var d=downloads.filter(function(x){return x.id===+b.dataset.dl})[0];
+      downloadCSV(d.name.replace(/\.xlsx$/,'.csv'),[['文件名','类型','创建时间'],[d.name,d.type,d.time]]);
+    }});
+    $$('#dlBody [data-del]').forEach(function(b){b.onclick=function(){
+      downloads=downloads.filter(function(x){return x.id!==+b.dataset.del});draw();toast('任务已删除');
+    }});
+  }
+  draw();
+  $('#dlRefresh').onclick=function(){
+    var changed=false;
+    downloads.forEach(function(d){if(d.status==='生成中'){d.prog=Math.min(100,d.prog+38);if(d.prog>=100){d.status='已完成';d.size=(40+Math.floor(Math.random()*120))+' KB';changed=true}}});
+    draw();toast(changed?'有任务已生成完成':'状态已刷新');
+  };
+};
+
+/* ================= 系统参数设置 ================= */
+RENDER.settings=function(el){
+  el.innerHTML='<div class="page on"><div class="page-head"><div><h2>系统参数设置</h2><p>企业标识、监控规则与平台参数，保存后在当前页面生效</p></div>'+
+  '<div class="toolbar"><button class="btn" id="setDefault" type="button">恢复默认</button><button class="btn primary" id="setSave" type="button">保存设置</button></div></div>'+
+  '<div class="settings-grid">'+
+  '<section class="card"><div class="card-head"><h3>企业标识</h3></div><div style="display:grid;gap:12px">'+
+    '<label class="field"><span>企业名称</span><input class="input" id="sCompany"></label>'+
+    '<label class="field"><span>企业标识代码</span><input class="input" id="sPrefix"></label>'+
+    '<label class="field"><span>地图中心点（经度,纬度）</span><input class="input" id="sCenter"></label>'+
+    '<label class="field"><span>默认缩放级别</span><input class="input" id="sZoom" type="number" min="3" max="18"></label></div></section>'+
+  '<section class="card"><div class="card-head"><h3>监控参数</h3></div><div style="display:grid;gap:12px">'+
+    '<label class="field"><span>终端心跳间隔（秒）</span><input class="input" id="sHeart" type="number" min="10" max="600"></label>'+
+    '<label class="field"><span>超速阈值（km/h）</span><input class="input" id="sOver" type="number" min="40" max="140"></label>'+
+    '<label class="field"><span>疲劳驾驶阈值（小时）</span><input class="input" id="sFatigue" type="number" min="1" max="8"></label>'+
+    '<label class="field"><span>连续休息时长（分钟）</span><input class="input" id="sRest" type="number" min="10" max="120"></label></div></section>'+
+  '<section class="card"><div class="card-head"><h3>平台参数</h3></div><div style="display:grid;gap:12px">'+
+    '<label class="field"><span>默认上传方式</span><select class="input" id="sUpload"><option>按时间上传</option><option>按距离上传</option><option>按时间+距离上传</option></select></label>'+
+    '<label class="checkline"><input type="checkbox" id="sPush"> 告警实时推送到工作台</label>'+
+    '<label class="checkline"><input type="checkbox" id="sSms"> 严重告警短信通知驾驶员</label>'+
+    '<p class="hint">参数修改仅保存在当前页面会话中，刷新后恢复为预置值。</p></div></section>'+
+  '</div></div>';
+  function fill(){
+    $('#sCompany').value=settings.company;$('#sPrefix').value=settings.prefix;$('#sCenter').value=settings.mapCenter;$('#sZoom').value=settings.zoom;
+    $('#sHeart').value=settings.heartbeat;$('#sOver').value=settings.overspeed;$('#sFatigue').value=settings.fatigueH;$('#sRest').value=settings.restMin;
+    $('#sUpload').value=settings.uploadMode;$('#sPush').checked=settings.alarmPush;$('#sSms').checked=settings.smsNotice;
+  }
+  fill();
+  $('#setSave').onclick=function(){
+    settings.company=$('#sCompany').value.trim()||settings.company;settings.prefix=$('#sPrefix').value.trim();
+    settings.mapCenter=$('#sCenter').value.trim();settings.zoom=+$('#sZoom').value||10;
+    settings.heartbeat=+$('#sHeart').value||60;settings.overspeed=+$('#sOver').value||100;
+    settings.fatigueH=+$('#sFatigue').value||4;settings.restMin=+$('#sRest').value||20;
+    settings.uploadMode=$('#sUpload').value;settings.alarmPush=$('#sPush').checked;settings.smsNotice=$('#sSms').checked;
+    renderStatus();toast('系统参数已保存');
+  };
+  $('#setDefault').onclick=function(){
+    settings={company:'示范运输有限公司',prefix:'DEMO',heartbeat:60,overspeed:100,restMin:20,fatigueH:4,uploadMode:'按时间上传',alarmPush:true,smsNotice:false,mapCenter:'116.404,39.915',zoom:10};
+    fill();renderStatus();toast('已恢复默认参数');
+  };
+};
+</script>
+</body>
+</html>
